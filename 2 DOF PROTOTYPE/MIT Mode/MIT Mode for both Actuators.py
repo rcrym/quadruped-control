@@ -39,7 +39,7 @@ def move_legs(target_positions, duration=2.0, ff_torque=[1.0,1.0]):
         axis.controller.config.control_mode = 3   # MIT mode
         axis.controller.config.input_mode = 9     # TORQUE_RAMP
         axis.controller.config.torque_ramp_rate = 100
-        axis.controller.input_mit_kp = 20
+        axis.controller.input_mit_kp = 2
         axis.controller.input_mit_kd = 1
 
     timestep = 0.005
