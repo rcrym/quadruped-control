@@ -81,7 +81,7 @@ def jump():
     
         home_pos = {"knee": 0.5, "shoulder": -0.7}          # resting position
         compress_pos = {"knee": 1.1, "shoulder": -1.2}  # compress leg
-        compress_midair_pos = {"knee": 1.2, "shoulder": -1.2}  # compress leg
+        compress_midair_pos = {"knee": 2, "shoulder": -1.2}  # compress leg
         jump_pos = {"knee": -0.8, "shoulder": 0}     # extend leg quickly
 
         # 1️⃣ Compress leg (kd = 1)
@@ -92,7 +92,7 @@ def jump():
         # 2️⃣ Jump (kd = 0.1)
         print("Extending leg for jump...")
         move_legs(jump_pos, kp={"knee": 20, "shoulder": 4}, kd={"knee": 0, "shoulder": 0},ff_torque={"knee": 0, "shoulder": 0})
-        time.sleep(0.25)
+        time.sleep(0.26)
 
         # 1️⃣ Compress leg (kd = 1)
         print("Compressing leg...")
