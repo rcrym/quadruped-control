@@ -36,12 +36,13 @@ def inverse_kinematics(x, z, L1, L2):
     
     # Knee angle (elbow up or down — pick one)
     cos_theta2 = (d**2 - L1**2 - L2**2) / (2 * L1 * L2)
-    theta2 = -math.acos(cos_theta2)  # or -math.acos for other solution
+    theta2 = math.acos(cos_theta2)  # or -math.acos for other solution
     
     # Shoulder angle
-    alpha = math.atan2(x, -z)  # angle to target (adjust signs for your convention)
+    alpha = math.atan2(z, x)  # angle to target (adjust signs for your convention)
     beta = math.acos((L1**2 + d**2 - L2**2) / (2 * L1 * d))
-    theta1 = alpha + beta  # or alpha + beta for other solution
+    theta1 = alpha - beta  # or alpha + beta for other solution
+    
     
     return theta1, theta2
 
@@ -60,7 +61,7 @@ def move_legs_sine(amplitude_knee=1.0, amplitude_shoulder=0.5, freq=0.5, duratio
     # --- Enable MIT mode ---
     for axis in axes:
         axis.requested_state = AXIS_STATE_CLOSED_LOOP_CONTROL
-        axis.motor.config.current_lim = 5
+        axis.motor.config.current_lim = 6
         axis.controller.config.input_filter_bandwidth = 50
         axis.controller.config.input_mode = INPUT_MODE_POS_FILTER
 
@@ -76,7 +77,7 @@ def move_legs_sine(amplitude_knee=1.0, amplitude_shoulder=0.5, freq=0.5, duratio
     shoulder.controller.config.pos_gain = kp["shoulder"]
     shoulder.controller.config.vel_gain = kd["shoulder"]
 
-    CF = 50 # HZ
+    CF = 100 # HZ
     timestep = 1/CF
     start_time = time.time()
 
@@ -99,32 +100,54 @@ def move_legs_sine(amplitude_knee=1.0, amplitude_shoulder=0.5, freq=0.5, duratio
             L1 = 0.13
             L2 = 0.13
 
-            stride = 0.08
-            height = 0.20
+            # ---- BOX PARAMETERS ----
+            size = 0.012       # 4 cm box
+            half = size / 2
+            speed = 1       # box tracing speed (m/s)
 
-            lift = 0.05
+            # ---- HOME IS YOUR CURRENT POINT ----
+            home_x = -0.20
+            home_z = -0.15
 
-            phase = (t*freq) % 1.0
-            # phase = Math.
+            # ---- TIME WITHIN SHAPE ----
+            t_box = (t * speed) % 4.0  # 4 segments
 
-            x = stride * math.cos(2* math.pi * phase)
-            z = height + lift * max(0, math.sin(2* math.pi * phase))
+            # ---- BOX PATH (clockwise) ----
+            if t_box < 1.0:
+                # Right
+                x = home_x + half
+                z = home_z - half
+            elif t_box < 2.0:
+                # Up
+                x = home_x + half
+                z = home_z + half
+            elif t_box < 3.0:
+                # Left
+                x = home_x - half
+                z = home_z + half
+            else:
+                # Down
+                x = home_x - half
+                z = home_z - half
 
+            # ---- INVERSE KINEMATICS ----
             result = inverse_kinematics(x, z, L1, L2)
 
-            shoulder_offset = -1.0 # turns read from the pritning py
-            knee_offset = 0.45
+            shoulder_offset = 0.0
+            knee_offset = 0.0
 
             if result:
                 shoulder_pos, knee_pos = result
-                shoulder_pos = shoulder_pos / (2* math.pi) + shoulder_offset
-                knee_pos = knee_pos / (2* math.pi) + knee_offset
+                shoulder_pos = shoulder_pos * (8 / (2 * math.pi)) + shoulder_offset
+                knee_pos = knee_pos * (8 / (2 * math.pi)) + knee_offset
             else:
-                print("Out")
-                pass
+                print("Out of reach")
+                continue
 
+            # ---- SEND TO ODRIVE ----
             knee.controller.input_pos = knee_pos
             shoulder.controller.input_pos = shoulder_pos
+
 
             knee.controller.input_torque = ff_torque["knee"]
             shoulder.controller.input_torque = ff_torque["shoulder"]
@@ -151,7 +174,7 @@ def move_legs_sine(amplitude_knee=1.0, amplitude_shoulder=0.5, freq=0.5, duratio
 def jump():
     print("Starting sine wave movement for jump demo...")
     move_legs_sine(amplitude_knee=-1.0, amplitude_shoulder=1, freq=1, duration=10.0,
-                   ff_torque={"knee":0, "shoulder":0}, kp={"knee":1,"shoulder":1}, kd={"knee":0.1,"shoulder":0.1})
+                   ff_torque={"knee":0, "shoulder":0}, kp={"knee":10,"shoulder":10}, kd={"knee":0.1,"shoulder":0.1})
     print("Jump demo complete!")
 
 # Call the jump function

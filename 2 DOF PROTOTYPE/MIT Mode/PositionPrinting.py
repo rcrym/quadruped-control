@@ -30,7 +30,7 @@ try:
     while True:
         offset1 = odrives[0].axis0.encoder.pos_estimate
         offset2 = odrives[1].axis0.encoder.pos_estimate
-        print(f"Actuator 1: {offset1:.6f} turns | Actuator 2: {offset2:.6f} turns")
+        print(f"Knee: {offset1:.6f} turns | Shoulder: {offset2:.6f} turns")
         time.sleep(0.5)  # adjust refresh rate if needed
 except KeyboardInterrupt:
     print("\nStopped reading zero offsets.")
