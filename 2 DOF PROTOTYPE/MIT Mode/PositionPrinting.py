@@ -34,3 +34,5 @@ try:
         time.sleep(0.5)  # adjust refresh rate if needed
 except KeyboardInterrupt:
     print("\nStopped reading zero offsets.")
+
+    

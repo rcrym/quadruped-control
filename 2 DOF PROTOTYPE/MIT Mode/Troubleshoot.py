@@ -27,9 +27,15 @@ for serial in serials:
 # ---------------------------
 for i, drv in enumerate(odrives, start=1):
     axis = drv.axis0
+    drv.clear_errors()
+    axis.requested_state = AXIS_STATE_CLOSED_LOOP_CONTROL
     print(f"ODrive {i} axis0 errors:")
     print(f"  Axis error:      {axis.error}")
     print(f"  Motor error:     {axis.motor.error}")
     print(f"  Encoder error:   {axis.encoder.error}")
     print(f"  Controller error:{axis.controller.error}")
     print()
+    offset1 = odrives[0].axis0.encoder.pos_estimate
+    offset2 = odrives[1].axis0.encoder.pos_estimate
+    print(offset1)
+    print(offset2)
