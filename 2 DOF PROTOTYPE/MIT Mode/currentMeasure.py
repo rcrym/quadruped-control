@@ -79,11 +79,11 @@ def move_legs_sine(amplitude_knee=1.0, amplitude_shoulder=0.5, freq=0.5, duratio
                 knee_pos = knee_start
                 shoulder_pos = shoulder_start
             if 2.0 <= t <= 6.0:
-                knee_pos = max(knee_end, knee_start + (knee_end-knee_start) / timestep  * t)
-                shoulder_pos = min(shoulder_end, -0.7 + (shoulder_end-(shoulder_start))/ timestep *t)
+                knee_pos = knee_start + max(0.0, min((t-2.0) / (6.0-2.0), 1.0)) * (knee_end - knee_start) # start + percentage from start to end but clamped between 0 and 1 then * the distance from start to end
+                shoulder_pos = shoulder_start + max(0.0, min((t-2.0) / (6.0-2.0), 1.0)) * (shoulder_end - shoulder_start)
             if t > 6.0:
-                knee_pos = min(knee_start, knee_end + (-knee_end+knee_start) / (timestep*700)  * t)
-                shoulder_pos = max(shoulder_start, shoulder_end + (-shoulder_end+(shoulder_start))/ (timestep*700) *t)
+                knee_pos = knee_end + max(0.0, min((t-6.0) / ((6.0 + 700 * timestep)-6.0), 1.0)) * (knee_start  - knee_end) # t end is 700 timesteps after 6 seconds. Flip ends and starts to go back
+                shoulder_pos = shoulder_end + max(0.0, min((t-6.0) / ((6.0 + 700 * timestep)-6.0), 1.0)) * (shoulder_start - shoulder_end) 
 
             knee.controller.input_pos = knee_pos
             shoulder.controller.input_pos = shoulder_pos
