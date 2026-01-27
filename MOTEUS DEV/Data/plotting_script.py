@@ -27,7 +27,7 @@ def plot_motor_data():
     # Setup the 3-panel figure (Position, Velocity, Acceleration)
     fig, axes = plt.subplots(3, 1, figsize=(10, 12), sharex=True)
     ax_pos, ax_vel, ax_acc = axes
-    fig.suptitle('Moteus Quadruped: Kinematic Truth Test', fontsize=16, fontweight='bold')
+    fig.suptitle('Moteus Data - with Ruckig setting a constant jerk', fontsize=16, fontweight='bold')
 
     # 1. Position Tracking
     ax_pos.plot(df['Time'].values, df['Target_Pos'].values, 'r--', label='Ruckig Command', alpha=0.7)
