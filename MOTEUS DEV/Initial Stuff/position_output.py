@@ -7,7 +7,7 @@ async def main():
     c1 = moteus.Controller(id=1, transport=transport)
 
     # Move motor to 0.5 turns at 0.2 turns/sec
-    await transport.cycle([c1.make_position(position=0.5, velocity=0.2)])
+    await transport.cycle([c1.make_position(position=0.8, velocity=0.2)])
 
     # Query position continuously
     while True:

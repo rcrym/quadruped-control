@@ -3,10 +3,11 @@ import moteus
 import csv
 import time
 import os
-
+import math
 async def main():
     transport = moteus.get_singleton_transport()
-    c = moteus.Controller(id=1, transport=transport)
+
+    c = moteus.Controller(id=1)
 
     # 1. Clear faults and initialize
     await transport.cycle([c.make_stop()])
@@ -16,7 +17,7 @@ async def main():
     start_time = time.time()
     
     # Configuration
-    duration_limit = 0.5  # Stop exactly after 0.5 seconds
+    duration_limit = 10.5  # Stop exactly after 0.5 seconds
     script_dir = os.path.dirname(os.path.abspath(__file__))
     csv_path = os.path.join(script_dir, 'motor_log_without_ruckig.csv')
 
@@ -31,14 +32,14 @@ async def main():
                 print(f"Time limit of {duration_limit}s reached. Stopping...")
                 break
 
-            target_pos = -1
-            target_vel_limit = 1
+            target_pos = -100
+            target_vel_limit = 10
 
             results = await transport.cycle([
                 c.make_position(
-                    position=target_pos,
-                    velocity=target_vel_limit,
-                    maximum_torque=2.0,
+                    position=math.nan,
+                    velocity=2.0,
+                    # maximum_torque=0.1,
                     query=True
                 )
             ])
@@ -53,7 +54,7 @@ async def main():
                 ])
 
             # Loop at roughly 50Hz (0.02s)
-            await asyncio.sleep(0.02)
+            await asyncio.sleep(0.1)
 
     finally:
         # Save logic (runs after loop break)
