@@ -5,7 +5,7 @@ import os
 
 def plot_motor_data():
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    csv_path = os.path.join(script_dir, 'motor_log_with_ruckig_3.csv')
+    csv_path = os.path.join(script_dir, 'motor_log.csv')
     
     if not os.path.exists(csv_path):
         print(f"Error: Could not find {csv_path}")
@@ -22,7 +22,7 @@ def plot_motor_data():
     # Calculate Actual Acceleration: a = dv / dt
     # We apply a rolling average window of 3 to smooth out encoder noise
     raw_accel = df['Actual_Vel'].diff() / dt
-    df['Derived_Accel'] = raw_accel.rolling(window=3, center=True).mean()
+    df['Derived_Accel'] = raw_accel.rolling(window=10, center=True).mean()
 
     # Setup the 3-panel figure (Position, Velocity, Acceleration)
     fig, axes = plt.subplots(3, 1, figsize=(10, 12), sharex=True)
