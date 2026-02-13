@@ -21,12 +21,12 @@ async def main():
     inp = InputParameter(1)
     out = OutputParameter(1)
 
-    inp.max_velocity = [10.0]
+    inp.max_velocity = [2.0]
     inp.max_acceleration = [20.0]
-    inp.max_jerk = [100.0]
+    inp.max_jerk = [1000.0]
 
     inp.current_position = [current_actual_pos]
-    inp.target_position = [-1.0] 
+    inp.target_position = [1.0] 
 
     # 3. Data Storage for CSV
     data_log = []
