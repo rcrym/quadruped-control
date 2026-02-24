@@ -205,8 +205,8 @@ CONTROL_HZ = 200
 LOOP = True
 
 ACCEL_LIMIT = 100.0
-VEL_LIMIT = 100.0
-MAX_TORQUE = 0.2
+VEL_LIMIT = 500.0
+MAX_TORQUE = 5
 
 
 # ---------------- PER-MOTOR CONFIG ----------------
@@ -216,29 +216,85 @@ MAX_TORQUE = 0.2
 #     "limits": (min_deg, max_deg)
 # }
 
+
+
+# MOTORS = {
+
+#     # FRONT LEFT
+#     1: {"waypoints": [(0, 0), (2, 60), (4, 0)], "limits": (0, 60)},
+#     2: {"waypoints": [(0, 0), (2, 180), (4, 0)], "limits": (0, 180)},
+#     3: {"waypoints": [(0, 0), (2, -105), (4, 0)], "limits": (-105, 0)},
+
+#     # FRONT RIGHT
+#     4: {"waypoints": [(0, 0), (2, -60), (4, 0)], "limits": (-60, 0)},
+#     5: {"waypoints": [(0, 10), (2, 180), (4, 10)], "limits": (0, 180)},
+#     6: {"waypoints": [(0, 15), (2, 105), (4, 15)], "limits": (0, 105)},
+
+
+#     # REAR RIGHT
+#     7: {"waypoints": [(0, 0), (2, 60), (4, 0)], "limits": (0, 60)},
+#     8: {"waypoints": [(0, 0), (2, -180), (4, 0)], "limits": (-180, 0)},
+#     9: {"waypoints": [(0, 0), (2, 105), (4, 0)], "limits": (0, 105)},
+
+#     # REAR LEFT
+#     10: {"waypoints": [(0, 0), (2, -60), (4, 0)], "limits": (-60, 0)},
+#     11: {"waypoints": [(0, 0), (2, 180), (4, 0)], "limits": (0, 180)},
+#     12: {"waypoints": [(0, 0), (2, -105), (4, 0)], "limits": (-105, 0)},
+# }
+
+# SPEED = 0.5
+
+# MOTORS = {
+
+#     # FRONT LEFT
+#     1: {"waypoints": [(0,30), (0.1*SPEED, 30), (0.2, 30)], "limits": (0, 60)},
+#     2: {"waypoints": [(0,80), (0.1*SPEED, 90), (0.2*SPEED, 80)], "limits": (0, 180)},
+#     3: {"waypoints": [(0,-42.5), (0.1*SPEED, -52.5), (0.2*SPEED, -42.5)], "limits": (-105, 0)},
+
+#     # FRONT RIGHT
+#     4: {"waypoints": [(0,-30), (0.1*SPEED, -30), (0.2*SPEED, -30)], "limits": (-60, 0)},
+#     5: {"waypoints": [(0, 90), (0.1*SPEED, 80), (0.2*SPEED, 90)], "limits": (0, 180)},
+#     6: {"waypoints": [(0, 52.5), (0.1*SPEED, 42.5), (0.2*SPEED, 52.5)], "limits": (0, 105)},
+
+
+#     # REAR RIGHT
+#     7: {"waypoints": [(0,30), (0.1*SPEED, 30), (0.2*SPEED, 30)], "limits": (0, 60)},
+#     8: {"waypoints": [(0,-80), (0.1*SPEED, -90), (0.2*SPEED, -80)], "limits": (-180, 0)},
+#     9: {"waypoints": [(0,42.5), (0.1*SPEED, 52.5), (0.2*SPEED, 42.5)], "limits": (0, 105)},
+
+#     # REAR LEFT
+#     10: {"waypoints": [(0,-30), (0.1*SPEED, -30), (0.2*SPEED, -30)], "limits": (-60, 0)},
+#     11: {"waypoints": [(0,90), (0.1*SPEED, 80), (0.2*SPEED, 90)], "limits": (0, 180)},
+#     12: {"waypoints": [(0,-52.5), (0.1*SPEED, -42.5), (0.2*SPEED, -52.5)], "limits": (-105, 0)},
+# }
+
+
+
+# STANDING:
+
 MOTORS = {
 
     # FRONT LEFT
-    1: {"waypoints": [(0, 0), (2, 60), (4, 0)], "limits": (0, 60)},
-    2: {"waypoints": [(0, 0), (2, 180), (4, 0)], "limits": (0, 180)},
-    3: {"waypoints": [(0, 0), (2, -105), (4, 0)], "limits": (-105, 0)},
+    1: {"waypoints": [(0,30)], "limits": (0, 60)},
+    2: {"waypoints": [(0,90)], "limits": (0, 180)},
+    3: {"waypoints": [(0,-52.5)], "limits": (-105, 0)},
 
-    # FRONT RIGHT (DISABLED)
-    # 4:
-    # 5:
-    # 6:
+    # FRONT RIGHT
+    4: {"waypoints": [(0,-30)], "limits": (-60, 0)},
+    5: {"waypoints": [(0, 90)], "limits": (0, 180)},
+    6: {"waypoints": [(0, 52.5)], "limits": (0, 105)},
+
 
     # REAR RIGHT
-    7: {"waypoints": [(0, 0), (2, 60), (4, 0)], "limits": (0, 60)},
-    8: {"waypoints": [(0, 0), (2, -180), (4, 0)], "limits": (-180, 0)},
-    9: {"waypoints": [(0, 0), (2, 105), (4, 0)], "limits": (0, 105)},
+    7: {"waypoints": [(0,30)], "limits": (0, 60)},
+    8: {"waypoints": [(0,-90)], "limits": (-180, 0)},
+    9: {"waypoints": [(0,52.5)], "limits": (0, 105)},
 
     # REAR LEFT
-    10: {"waypoints": [(0, 0), (2, -60), (4, 0)], "limits": (-60, 0)},
-    11: {"waypoints": [(0, 0), (2, 180), (4, 0)], "limits": (0, 180)},
-    12: {"waypoints": [(0, 0), (2, -105), (4, 0)], "limits": (-105, 0)},
+    10: {"waypoints": [(0,-30)], "limits": (-60, 0)},
+    11: {"waypoints": [(0,90)], "limits": (0, 180)},
+    12: {"waypoints": [(0,-52.5)], "limits": (-105, 0)},
 }
-
 
 # -------------------------------------------------
 
