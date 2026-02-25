@@ -10,10 +10,10 @@ import moteus_pi3hat
 # ─────────────────────────────────────────────
 GEAR_RATIO      = 8.0
 CONTROL_HZ      = 200
-ACCEL_LIMIT     = 100.0
-VEL_LIMIT       = 100.0
-MAX_TORQUE      = 0.2
-LOOP            = True
+ACCEL_LIMIT     = 10.0
+VEL_LIMIT       = 10.0
+MAX_TORQUE      = 5
+LOOP            = False
 
 # Link lengths (mm)
 L1 = 79.5
@@ -182,6 +182,22 @@ LEGS = {
             (8.0, offsetFromHome(0, 40, 40)),
             (9.0, offsetFromHome(0, 0, 40)),
             (10.0, offsetFromHome(0, 0, 0)),
+            
+            (11.0, offsetFromHome(-40, 0, 0)),
+            (12.0, offsetFromHome(-40, -40, 0)),
+            (13.0, offsetFromHome(0, -40, 0)),
+            (14.0, offsetFromHome(0, 0, 0)),
+            (15.0, offsetFromHome(0, 0, 40)),
+            (16.0, offsetFromHome(-40, 0, 40)),
+            (17.0, offsetFromHome(-40, -40, 40)),
+            (18.0, offsetFromHome(0, -40, 40)),
+            (19.0, offsetFromHome(0, 0, 40)),
+            (20.0, offsetFromHome(0, 0, 0)),
+            
+            
+            (21.0, (HOME[0],HOME[1], -80)),
+            (50000.0, (HOME[0],HOME[1], -80)),
+
         ],
         "limits": (
             (-math.radians(60),  0),              # joint 1
@@ -222,6 +238,19 @@ LEGS = {
             (8.0, offsetFromHome(0, -40, 40)),
             (9.0, offsetFromHome(0, 0, 40)),
             (10.0, offsetFromHome(0, 0, 0)),
+            
+            (11.0, offsetFromHome(-40, 0, 0)),
+            (12.0, offsetFromHome(-40, 40, 0)),
+            (13.0, offsetFromHome(0, 40, 0)),
+            (14.0, offsetFromHome(0, 0, 0)),
+            (15.0, offsetFromHome(0, 0, 40)),
+            (16.0, offsetFromHome(-40, 0, 40)),
+            (17.0, offsetFromHome(-40, 40, 40)),
+            (18.0, offsetFromHome(0, 40, 40)),
+            (19.0, offsetFromHome(0, 0, 40)),
+            (20.0, offsetFromHome(0, 0, 0)),
+            (21.0, (HOME[0],HOME[1], -80)),
+            (50000.0, (HOME[0],HOME[1], -80)),
         ],
         "limits": (
             (0, math.radians(60)),
@@ -253,6 +282,20 @@ LEGS = {
             (8.0, offsetFromHome(0, -40, 40)),
             (9.0, offsetFromHome(0, 0, 40)),
             (10.0, offsetFromHome(0, 0, 0)),
+            
+            (11.0, offsetFromHome(-40, 0, 0)),
+            (12.0, offsetFromHome(-40, 40, 0)),
+            (13.0, offsetFromHome(0, 40, 0)),
+            (14.0, offsetFromHome(0, 0, 0)),
+            (15.0, offsetFromHome(0, 0, 40)),
+            (16.0, offsetFromHome(-40, 0, 40)),
+            (17.0, offsetFromHome(-40, 40, 40)),
+            (18.0, offsetFromHome(0, 40, 40)),
+            (19.0, offsetFromHome(0, 0, 40)),
+            (20.0, offsetFromHome(0, 0, 0)),
+            
+            (21.0, (HOME[0],HOME[1], -80)),
+            (50000.0, (HOME[0],HOME[1], -80)),
         ],
         "limits": (
             (-math.radians(60), 0),
@@ -274,6 +317,20 @@ LEGS = {
             (8.0, offsetFromHome(0, 40, 40)),
             (9.0, offsetFromHome(0, 0, 40)),
             (10.0, offsetFromHome(0, 0, 0)),
+            
+            (11.0, offsetFromHome(-40, 0, 0)),
+            (12.0, offsetFromHome(-40, -40, 0)),
+            (13.0, offsetFromHome(0, -40, 0)),
+            (14.0, offsetFromHome(0, 0, 0)),
+            (15.0, offsetFromHome(0, 0, 40)),
+            (16.0, offsetFromHome(-40, 0, 40)),
+            (17.0, offsetFromHome(-40, -40, 40)),
+            (18.0, offsetFromHome(0, -40, 40)),
+            (19.0, offsetFromHome(0, 0, 40)),
+            (20.0, offsetFromHome(0, 0, 0)),
+            
+            (21.0, (HOME[0],HOME[1], -80)),
+            (50000.0, (HOME[0],HOME[1], -80)),
         ],
         "limits": (
             (0, math.radians(60)),
