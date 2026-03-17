@@ -12,8 +12,8 @@ GEAR_RATIO      = 8.0
 CONTROL_HZ      = 200
 ACCEL_LIMIT     = 10.0
 VEL_LIMIT       = 10.0
-MAX_TORQUE      = 5
-LOOP            = False
+MAX_TORQUE      = 0.5
+LOOP            = True
 
 # Link lengths (mm)
 L1 = 79.5
@@ -144,8 +144,17 @@ ALPHA_FLIPS = {
   "BACK_RIGHT": 1,
 }
 
+# Y_SIGN = {
+#     "FRONT_LEFT": 1,
+#     "FRONT_RIGHT": -1,
+#     "BACK_LEFT": 1,
+#     "BACK_RIGHT": -1,
+# }
+
 def inverse_kin(leg_name: str, x: float, y: float, z: float) -> tuple[float, float, float]:
     """Return (theta1, theta2, theta3) in radians for foot position (x, y, z)."""
+    # y = Y_SIGN[leg_name] * y
+    
     A = math.sqrt(z**2 + y**2)
     B = math.sqrt(A**2 - L1**2)
     C = math.sqrt(B**2 + x**2)
@@ -196,7 +205,7 @@ LEGS = {
             
             
             (21.0, (HOME[0],HOME[1], -80)),
-            (50000.0, (HOME[0],HOME[1], -80)),
+            (24.0, (HOME[0],HOME[1], -80)),
 
         ],
         "limits": (
@@ -250,7 +259,7 @@ LEGS = {
             (19.0, offsetFromHome(0, 0, 40)),
             (20.0, offsetFromHome(0, 0, 0)),
             (21.0, (HOME[0],HOME[1], -80)),
-            (50000.0, (HOME[0],HOME[1], -80)),
+            (24.0, (HOME[0],HOME[1], -80)),
         ],
         "limits": (
             (0, math.radians(60)),
@@ -295,7 +304,7 @@ LEGS = {
             (20.0, offsetFromHome(0, 0, 0)),
             
             (21.0, (HOME[0],HOME[1], -80)),
-            (50000.0, (HOME[0],HOME[1], -80)),
+            (24.0, (HOME[0],HOME[1], -80)),
         ],
         "limits": (
             (-math.radians(60), 0),
@@ -330,7 +339,7 @@ LEGS = {
             (20.0, offsetFromHome(0, 0, 0)),
             
             (21.0, (HOME[0],HOME[1], -80)),
-            (50000.0, (HOME[0],HOME[1], -80)),
+            (24.0, (HOME[0],HOME[1], -80)),
         ],
         "limits": (
             (0, math.radians(60)),
@@ -453,8 +462,54 @@ async def main():
     except KeyboardInterrupt:
         print("\nStopping...")
     finally:
-        await transport.cycle([controllers[mid].make_stop() for mid in controllers])
-        print("Motors stopped.")
+        
+        time_of_stop = time.time()
+        
+        while True:
+
+            t = time.time() - time_of_stop
+            
+            commands = []
+            
+            sitting_routine_waypoints = [
+                (0.0, HOME),
+                (10.0, (HOME[0], HOME[1], -80)),
+            ]
+        
+            for leg_name, leg in LEGS.items():
+                xyz = interpolate_xyz(t, sitting_routine_waypoints)
+                angles = inverse_kin(leg_name, *xyz)
+
+                for motor_id, angle_rad, (lo, hi) in zip(
+                    leg["motor_ids"], angles, leg["limits"]
+                ):
+                    angle_rad = clamp(angle_rad, lo, hi)
+                    # print(motor_id)
+                    # print(radians_to_turns(angle_rad))
+                    
+    #                     1
+    # -0.08333333333333333
+    # 2
+    # -0.25
+    # 3
+    # 0.15919444444444447
+
+                    
+                    commands.append(
+                        controllers[motor_id].make_position(
+                            position=radians_to_turns(angle_rad),
+                            velocity=math.nan,
+                            accel_limit=ACCEL_LIMIT,
+                            velocity_limit=VEL_LIMIT,
+                            maximum_torque=MAX_TORQUE,
+                            watchdog_timeout=0.5,
+                        )
+                    )
+
+            # await asyncio.sleep(dt)
+            await transport.cycle(commands)
+            # await transport.cycle([controllers[mid].make_stop() for mid in controllers])
+            print("Motors stopped.")
 
 
 if __name__ == "__main__":
