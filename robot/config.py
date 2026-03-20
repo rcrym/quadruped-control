@@ -1,0 +1,95 @@
+# CONFIG.py is for anything that we could possibly want to change
+
+import math
+from robot.constants import HIP_TO_FOOT_NOMINAL, ORIGIN_TO_HIP
+
+
+KEYBOARD_MODE = False
+LIN_VEL = [0.1, 0.1, 0.01] # applied [vx, vy, vz] in [m/s] for keyboard controls
+ROT_VEL = [0.05, 0.05, 0.1] # applied [roll, pitch, yaw] in [rad/s] for keyboard controls
+
+# IMU_BALANCE_STIFFNESS = 0.1  # TODO do like (robot_quat - imu_quat) * IMU_BALANCE_STIFFNESS * dt or some shit
+
+# Actuator parameters
+ACCEL_LIMIT = 100.0
+VEL_LIMIT = 1000.0
+MAX_TORQUE = 5.0
+WATCHDOG_TIMEOUT = 0.5
+# Software parameters
+CONTROL_LOOP_HZ = 100
+
+LEGS_CONFIG = {
+    "FL": {
+        "motor_ids": (1, 2, 3),
+        "limits": (
+            (-math.radians(60), 0),
+            (-math.radians(180), 0),
+            (0, math.radians(105)),
+        ),
+        "gait_offset": 0.0,
+        "nominal_pos_body_frame": (
+            +ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0],
+            -ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1] * -1,  # because of y flip. trust i tried it irl 0_0
+            +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
+        ),
+        "origin_to_hip": (+ORIGIN_TO_HIP[0], -(ORIGIN_TO_HIP[1]), +ORIGIN_TO_HIP[2]),
+        "theta_sign_flips": (1, 1, 1),
+        "y_sign_flip": +1,
+        "offsets": (-math.pi / 6, -math.pi / 4, +math.radians(57.31)),
+    },
+    "FR": {
+        "motor_ids": (4, 5, 6),
+        "limits": (
+            (0, math.radians(60)),
+            (0, math.radians(180)),
+            (-math.radians(105), 0),
+        ),
+        "gait_offset": 0.5,
+        # "nominal_pos": (L, -W, 0.0),
+        "nominal_pos_body_frame": (
+            +ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0],
+            +ORIGIN_TO_HIP[1] + HIP_TO_FOOT_NOMINAL[1],
+            +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
+        ),
+        "origin_to_hip": (+ORIGIN_TO_HIP[0], +ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
+        "theta_sign_flips": (-1, -1, -1),
+        "y_sign_flip": -1,
+        "offsets": (+math.pi / 6, +math.pi / 4, -math.radians(57.31)),
+    },
+    "RR": {
+        "motor_ids": (7, 8, 9),
+        "limits": (
+            (-math.radians(60), 0),
+            (0, math.radians(180)),
+            (-math.radians(105), 0),
+        ),
+        "gait_offset": 0.0,
+        "nominal_pos_body_frame": (
+            -(ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0]),
+            +ORIGIN_TO_HIP[1] + HIP_TO_FOOT_NOMINAL[1],
+            +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
+        ),
+        "origin_to_hip": (-ORIGIN_TO_HIP[0], +ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
+        "theta_sign_flips": (1, -1, -1),
+        "y_sign_flip": -1,
+        "offsets": (-math.pi / 6, +math.pi / 4, -math.radians(57.31)),
+    },
+    "RL": {
+        "motor_ids": (10, 11, 12),
+        "limits": (
+            (0, math.radians(60)),
+            (-math.radians(180), 0),
+            (0, math.radians(105)),
+        ),
+        "gait_offset": 0.5,
+        "nominal_pos_body_frame": (
+            -(ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0]),
+            -ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1] * -1,  # because of y flip
+            +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
+        ),
+        "origin_to_hip": (-ORIGIN_TO_HIP[0], -ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
+        "theta_sign_flips": (-1, 1, 1),
+        "y_sign_flip": +1,
+        "offsets": (+math.pi / 6, -math.pi / 4, +math.radians(57.31)),
+    },
+}

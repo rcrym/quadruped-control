@@ -1,7 +1,18 @@
 import asyncio
 import time
-from motor_control import calibrate_all_legs, create_controllers, async_stop_all_motors
-from params import CONTROL_LOOP_HZ
+
+import numpy as np
+from config import (ACCEL_LIMIT, CONTROL_LOOP_HZ, KEYBOARD_MODE, MAX_TORQUE,
+                    VEL_LIMIT, WATCHDOG_TIMEOUT)
+
+from robot.high_level_control.gait import update_gait
+from robot.high_level_control.keyboard import keyboard_task
+from robot.high_level_control.legs import legs
+from robot.high_level_control.utils.math import clamp, radians_to_turns
+from robot.low_level_control.motor_controllers import create_controllers
+from robot.low_level_control.utils.async_stop_all_motors import \
+    async_stop_all_motors
+
 
 async def main():
 
@@ -13,107 +24,104 @@ async def main():
     dt = 1.0 / CONTROL_LOOP_HZ
 
     start_time = time.time()
+
+    # Use if you want but recommend manual zeroing. (run ./scripts/easy_zero.py)
+    # await calibrate_all_legs(controllers)
     
-    # command = (10, 0, 0) # vx, vy in [mm / s]
 
-    await calibrate_all_legs(controllers)
+    vx = 0.0
+    vy = 0.0
+    vz = 0.0
+    
+    vel_command = np.array([vx, vy, vz])
+    
+    omega_x = 0.0 # roll
+    omega_y = 0.0 # pitch
+    omega_z = 0.0 # yaw
 
+
+    omega_command = np.array([omega_x, omega_y, omega_z])
+
+
+    if KEYBOARD_MODE:
+        print("WASD: move  |  QE: yaw  |  SPACE/SHIFT: up and down  |  Any other key: stop  |  X: quit")
+
+        asyncio.create_task(keyboard_task(vel_command, omega_command))
+    
+    
+    
     try:
         while True:
+            # record timestamp of computation start
+            computation_time_start = time.time()
+            
+            # time elapsed since the very start of this script
             t = time.time() - start_time
             
+            # compute target foot positions
+            foot_target_position = update_gait(t, vel_command, omega_command)
+            # and the foot position after this target (i.e. one dt in the future)
+            # this can be used to command the velocity as the actuator passes through the target for less jitter
+            foot_target_position_next = update_gait(t + dt, vel_command, omega_command)
             
-            # await asyncio.sleep(dt) # maybe replace with await asyncio.sleep(max(0, dt - computation_time))
+            # commands to be sent to the controllers. we'll do 12 at a time and send in a batch
+            controller_commands = []
+
+            # for all four legs (see legs.py)
+            for leg in legs:
+                
+                # get this leg's computed foot target position [x (m), y (m), z (m)]
+                foot_target_position_body_frame = foot_target_position[leg.name] # in body frame
+                
+                # subtract the vector to get to the hip so now the foot position is relative to the hip. i.e. what inverse kin wants
+                foot_target_position_leg_frame  = foot_target_position_body_frame - leg.origin_to_hip
+                
+                # convert cartesian [x (m), y (m), z (m)] relative to hip to angles [theta_1 / hip (rad), theta_2 / shoulder (rad), theta_3 / knee (rad)]
+                target_angles = np.array(leg.inverse_kin(*foot_target_position_leg_frame)) # * unpacks list [x (m), y (m), z (m)] into arguments
+                # calling it on leg.inverse_kin lets us know which leg is using it so that we 
+                
+                # repeat, calculate the angles in the future
+                foot_target_position_body_frame_next = foot_target_position_next[leg.name]
+                foot_target_position_leg_frame_next = foot_target_position_body_frame_next - leg.origin_to_hip
+                target_angles_next = np.array(leg.inverse_kin(*foot_target_position_leg_frame_next))
+                
+                # compute angular velocity
+                target_ang_velocities = (target_angles_next - target_angles) / dt
+                
+                # zips motor_ids, target angles, target ang velocities, and leg limits
+                for motor_id, target_angle, target_angle_velocity, (lo, hi) in zip(
+                    leg.motor_ids, target_angles, target_ang_velocities, leg.limits
+                ):
+                    
+                    # clamp to prevent ever going past hardstops
+                    target_angle_rad_clamped = clamp(target_angle, lo, hi)
+
+                    # add to commands list
+                    controller_commands.append(
+                        controllers[motor_id].make_position(
+                            position=radians_to_turns(target_angle_rad_clamped),
+                            velocity=radians_to_turns(target_angle_velocity),
+                            accel_limit=ACCEL_LIMIT,
+                            velocity_limit=VEL_LIMIT,
+                            maximum_torque=MAX_TORQUE,
+                            watchdog_timeout=WATCHDOG_TIMEOUT,
+                        )
+                    )
+
+            # send all 12 commands
+            await transport.cycle(controller_commands)
+            
+            computation_time_end = time.time()
+            computation_time = computation_time_end - computation_time_start
+            await asyncio.sleep(max(0, dt - computation_time)) # Example: if we're going at 100Hz and computation took 2ms we only need to sleep for 8ms
+    
     except KeyboardInterrupt:
-        # Lowering sequence
+        # TODO Add that lowering sequence from other script
         print("\nStopping...")
     finally:
         await transport.cycle([controllers[mid].make_stop() for mid in controllers])
         print("Motors stopped.")
 
+
 if __name__ == "__main__":
     asyncio.run(main())
-
-
-
-    # duration = max(
-    #     waypoints[-1][0]
-    #     for leg in LEGS.values()
-    #     for waypoints in [leg["waypoints"]]
-    # )
-
-    # duration = BODY_WAYPOINTS[-1][0]
-
-    # dt = 1.0 / CONTROL_HZ
-
-    # start_time = time.time()
-    # print("Running xyz waypoint controller...")
-
-    # body_world_coords = (0, 0, 0)
-
-    # try:
-    #     while True:
-    #         t = time.time() - start_time
-
-    #         # if t > duration:
-    #         #     if LOOP:
-    #         #         start_time = time.time()
-    #         #         continue
-    #         #     else:
-    #         #         break
-
-    #         command = (10, 0, 0)  # vx, vy in [mm / s]
-
-    #         # stuff
-
-    #         body_world_coords[0] = body_world_coords[0] + command[0]
-
-    #         # xyz = get_next_body_position(body_world_coords, (command[0], command[1], command[2]))
-
-    #         # body_world_coords = (xyz[0], xyz[1], xyz[2])
-
-    #         for leg_name, leg in LEGS.items():
-    #             x, y, z, vx, vy, vz = interpolate_xyz(t, leg["waypoints"])
-    #             # xyz = transform_to_leg_frame(leg_name, *xyz) # flips the y axis on right side
-    #             angles_0 = inverse_kin(leg_name, x, y, z)
-    #             angles_1 = inverse_kin(leg_name, x + vx * dt, y + vy * dt, z + vz * dt)
-
-    #             angle_velocities = tuple(
-    #                 (a1 - a0) / dt for a0, a1 in zip(angles_0, angles_1)
-    #             )
-
-    #             for motor_id, angle_rad, angle_velocity, (lo, hi) in zip(
-    #                 leg["motor_ids"], angles_0, angle_velocities, leg["limits"]
-    #             ):
-    #                 angle_rad = clamp(angle_rad, lo, hi)
-    #                 # print(motor_id)
-    #                 # print(radians_to_turns(angle_rad))
-
-    #                 #                     1
-    #                 # -0.08333333333333333
-    #                 # 2
-    #                 # -0.25
-    #                 # 3
-    #                 # 0.15919444444444447
-    #                 commands.append(
-    #                     controllers[motor_id].make_position(
-    #                         position=radians_to_turns(angle_rad),
-    #                         velocity=radians_to_turns(angle_velocity),
-    #                         accel_limit=ACCEL_LIMIT,
-    #                         velocity_limit=VEL_LIMIT,
-    #                         maximum_torque=MAX_TORQUE,
-    #                         watchdog_timeout=0.5,
-    #                     )
-    #                 )
-
-    #         await transport.cycle(commands)
-    #         await asyncio.sleep(dt)
-
-    # except KeyboardInterrupt:
-    #     print("\nStopping...")
-    # finally:
-    #     await transport.cycle([controllers[mid].make_stop() for mid in controllers])
-    #     print("Motors stopped.")
-
-
-
