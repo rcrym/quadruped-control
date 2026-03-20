@@ -4,8 +4,9 @@ import termios
 import tty
 import moteus
 import moteus_pi3hat
-from robot.low_level_control.motor_controllers import create_controllers
+from robot.low_level_control.create_controllers import create_controllers
 from robot.low_level_control.utils.get_all_motor_ids import get_all_motor_ids
+from robot.low_level_control.create_transport import create_transport
 
 
 def wait_for_keypress(prompt):
@@ -29,7 +30,9 @@ async def rezero_motors(controllers, motor_ids):
 
 
 async def main():
-    controllers, transport = create_controllers()
+    transport = create_transport()
+    
+    controllers = create_controllers(transport)
 
     groups = [
         ("Motors 1–6  (FL + FR legs)", [1, 2, 3, 4, 5, 6]),

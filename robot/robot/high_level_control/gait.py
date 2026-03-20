@@ -2,7 +2,7 @@ from math import cos, pi, sin
 
 import numpy as np
 from numpy.typing import NDArray
-from legs import legs
+from robot.high_level_control.legs import legs
 
 
 def rot2d(angle: float):
@@ -141,9 +141,9 @@ def update_gait(t: float, v: NDArray[np.float64], omega: NDArray[np.float64]) ->
             
             new_position += offset_xy[0]
             new_position += offset_xy[1] * leg.y_sign_flip
-            new_position += offset_z[2]
+            new_position += offset_z
             
-            
+
             
 
             # # time_swinging = stride_period * swing_ratio
@@ -279,5 +279,7 @@ def update_gait(t: float, v: NDArray[np.float64], omega: NDArray[np.float64]) ->
             # new_position[2]  = nom[2] + swing_height * sin(pi * swing_phase)
 
         foot_positions[leg.name] = new_position
+        
 
+        
     return foot_positions

@@ -1,14 +1,28 @@
 # CONFIG.py is for anything that we could possibly want to change
 
 import math
+import numpy as np
 from robot.constants import HIP_TO_FOOT_NOMINAL, ORIGIN_TO_HIP
 
 
-KEYBOARD_MODE = False
-LIN_VEL = [0.1, 0.1, 0.01] # applied [vx, vy, vz] in [m/s] for keyboard controls
-ROT_VEL = [0.05, 0.05, 0.1] # applied [roll, pitch, yaw] in [rad/s] for keyboard controls
+# this is if you want to run the loop but print target ang pos and ang vel
+# commands will NOT be cycled by transport
+SIMULATED_MODE = True
 
-# IMU_BALANCE_STIFFNESS = 0.1  # TODO do like (robot_quat - imu_quat) * IMU_BALANCE_STIFFNESS * dt or some shit
+# request to read from imu
+IMU_READ_IN_CYCLE = True
+
+# switches from hardcoded vel and omega commands to keyboard control
+KEYBOARD_MODE = False
+
+LIN_VEL = np.array(
+    [0.1, 0.1, 0.01]
+)  # applied [vx, vy, vz] in [m/s] for keyboard controls
+ROT_VEL = np.array(
+    [0.05, 0.05, 0.1]
+)  # applied [roll, pitch, yaw] in [rad/s] for keyboard controls
+
+IMU_BALANCE_STIFFNESS = 0.01  # TODO do like (robot_quat - imu_quat) * IMU_BALANCE_STIFFNESS * dt or some shit
 
 # Actuator parameters
 ACCEL_LIMIT = 100.0
@@ -29,7 +43,9 @@ LEGS_CONFIG = {
         "gait_offset": 0.0,
         "nominal_pos_body_frame": (
             +ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0],
-            -ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1] * -1,  # because of y flip. trust i tried it irl 0_0
+            -ORIGIN_TO_HIP[1]
+            - HIP_TO_FOOT_NOMINAL[1]
+            * -1,  # because of y flip. trust i tried it irl 0_0
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (+ORIGIN_TO_HIP[0], -(ORIGIN_TO_HIP[1]), +ORIGIN_TO_HIP[2]),
