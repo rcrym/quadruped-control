@@ -91,9 +91,9 @@ def update_gait(t: float, v: NDArray[np.float64], omega: NDArray[np.float64]) ->
             offset_xyz_from_nominal_rotation_contribution = feet_rotated - nom
 
             # note that new_position is NOT accumulating here even though it kind of looks like it, because it is reset here to nominal every time step
-            new_position     = nom
+            new_position     = nom.copy()
             new_position[0] += offset_xyz_from_nominal_linear_contribution[0] + offset_xyz_from_nominal_rotation_contribution[0] # total offset is linear + rotational contributions
-            new_position[1] += (offset_xyz_from_nominal_linear_contribution[1] + offset_xyz_from_nominal_rotation_contribution[1]) * leg.y_sign_flip # the y is the same but * the y sign flip if the leg has it
+            new_position[1] += (offset_xyz_from_nominal_linear_contribution[1] + offset_xyz_from_nominal_rotation_contribution[1]) # the y is the same but * the y sign flip if the leg has it
             # TODO either flip y in IK or here, and then be able to make commmand / keyboard control Y axis right being positive
             new_position[2] += offset_xyz_from_nominal_linear_contribution[2] + offset_xyz_from_nominal_rotation_contribution[2]
 
@@ -130,20 +130,23 @@ def update_gait(t: float, v: NDArray[np.float64], omega: NDArray[np.float64]) ->
             
             # Z part, the Z coord of the circle trace
             
-            circle_z = a[2] * (1 - cos(theta))
+            # circle_z = a[2] * (1 - cos(theta))
+            # hm no that would be zero if the a leg doesn't step in z
+            circle_z = np.linalg.norm(a) * (1 - cos(theta))
             
             swing_start_z = -swing_vector[2] / 2
             
-            offset_z = swing_start_z + circle_z
+            swing_z = swing_vector[2] * swing_phase
             
+            offset_z = swing_start_z + swing_z + circle_z
             
-            new_position = nom
+            # print(offset_z)
             
-            new_position += offset_xy[0]
-            new_position += offset_xy[1] * leg.y_sign_flip
-            new_position += offset_z
+            new_position = nom.copy()
             
-
+            new_position[0] += offset_xy[0]
+            new_position[1] += offset_xy[1]
+            new_position[2] += offset_z
             
 
             # # time_swinging = stride_period * swing_ratio
@@ -279,7 +282,5 @@ def update_gait(t: float, v: NDArray[np.float64], omega: NDArray[np.float64]) ->
             # new_position[2]  = nom[2] + swing_height * sin(pi * swing_phase)
 
         foot_positions[leg.name] = new_position
-        
-
         
     return foot_positions

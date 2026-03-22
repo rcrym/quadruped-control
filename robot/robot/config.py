@@ -12,6 +12,15 @@ SIMULATED_MODE = True
 # request to read from imu
 IMU_READ_IN_CYCLE = True
 
+# apply imu balance correction
+BALANCE_MODE = True
+
+# print IMU Data
+DEBUG_IMU = True
+
+# print foot positions
+DEBUG_FOOT_POSITIONS = True
+
 # switches from hardcoded vel and omega commands to keyboard control
 KEYBOARD_MODE = False
 
@@ -44,8 +53,7 @@ LEGS_CONFIG = {
         "nominal_pos_body_frame": (
             +ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0],
             -ORIGIN_TO_HIP[1]
-            - HIP_TO_FOOT_NOMINAL[1]
-            * -1,  # because of y flip. trust i tried it irl 0_0
+            - HIP_TO_FOOT_NOMINAL[1],
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (+ORIGIN_TO_HIP[0], -(ORIGIN_TO_HIP[1]), +ORIGIN_TO_HIP[2]),
@@ -100,7 +108,7 @@ LEGS_CONFIG = {
         "gait_offset": 0.5,
         "nominal_pos_body_frame": (
             -(ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0]),
-            -ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1] * -1,  # because of y flip
+            -ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1],
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (-ORIGIN_TO_HIP[0], -ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),

@@ -52,7 +52,7 @@ class Leg:
         B = math.sqrt(A**2 - L1**2)
         C = math.sqrt(B**2 + x**2)
 
-        alpha_1 = math.atan(y / z)
+        alpha_1 = math.atan(y / z) * self.y_sign_flip
         alpha_2 = math.acos(L1 / A)
         alpha_3 = math.atan(x / B)
         alpha_4 = math.acos(C / (2 * L2))

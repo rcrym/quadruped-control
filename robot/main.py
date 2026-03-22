@@ -5,7 +5,9 @@ import moteus_pi3hat
 import numpy as np
 from robot.config import (
     ACCEL_LIMIT,
+    BALANCE_MODE,
     CONTROL_LOOP_HZ,
+    DEBUG_IMU,
     IMU_BALANCE_STIFFNESS,
     IMU_READ_IN_CYCLE,
     KEYBOARD_MODE,
@@ -15,14 +17,22 @@ from robot.config import (
     WATCHDOG_TIMEOUT,
 )
 
-from robot.high_level_control.gait import update_gait
+from robot.high_level_control.gait import rot3d, update_gait
 from robot.high_level_control.keyboard import keyboard_task
 from robot.high_level_control.legs import legs
 from robot.high_level_control.utils.math import clamp, radians_to_turns
 from robot.low_level_control.create_controllers import create_controllers
 from robot.low_level_control.utils.async_stop_all_motors import async_stop_all_motors
 from robot.low_level_control.create_transport import create_transport
-from robot.low_level_control.imu import apply_imu_rotation_correction
+from robot.low_level_control.imu import (
+    apply_imu_rotation_correction,
+    cycle_commands_and_update_IMU,
+)
+from robot.config import DEBUG_FOOT_POSITIONS
+from robot.high_level_control.utils.print_foot_positions import print_foot_positions
+import foxglove
+from robot.visualization.fox_glove_feet_positions import publish_feet_positions
+
 
 async def main():
 
@@ -37,12 +47,16 @@ async def main():
 
     start_time = time.time()
 
+    if DEBUG_FOOT_POSITIONS:
+        foxglove.start_server(host="0.0.0.0", port=8765)
+        print("Foxglove running at ws://localhost:8765")
+
     # Use if you want but recommend manual zeroing. (run ./scripts/easy_zero.py)
     # await calibrate_all_legs(controllers)
 
-    vx = 0.0
-    vy = 0.0
-    vz = 0.0
+    vx = 0.0  # forwards
+    vy = 0.0  # right
+    vz = 0.0  # up
 
     vel_command = np.array([vx, vy, vz])
 
@@ -59,8 +73,7 @@ async def main():
 
         asyncio.create_task(keyboard_task(vel_command, omega_command))
 
-    
-    last_imu_result = None # well save the last one in case a new one doesnt arrive
+    last_imu_result = None  # well save the last one in case a new one doesnt arrive
 
     try:
         while True:
@@ -68,13 +81,55 @@ async def main():
             computation_time_start = time.time()
 
             # time elapsed since the very start of this script
-            t = time.time() - start_time
+            t = time.time() - start_time  # in seconds
 
             # compute target foot positions
-            foot_target_position = update_gait(t, vel_command, omega_command)
+            feet_target_positions = update_gait(t, vel_command, omega_command)
+
+            # rotate feet_target_positions by the imu around z
+            if last_imu_result is not None and BALANCE_MODE:
+
+                att = last_imu_result.attitude
+
+                rate_dps = last_imu_result.rate_dps
+
+                accel_mps2 = last_imu_result.accel_mps2
+
+                euler_rad = last_imu_result.euler_rad
+
+                attitude = apply_imu_rotation_correction(
+                    euler_rad.roll, euler_rad.pitch, euler_rad.yaw
+                )
+                if DEBUG_IMU:
+                    print(f"attitude={att.w:.4f},{att.x:.4f},{att.y:.4f},{att.z:.4f}")
+                    print(
+                        f"rate_dps={rate_dps.x:.3f},{rate_dps.y:.3f},{rate_dps.z:.3f}"
+                    )
+                    print(
+                        f"accel_mps2={accel_mps2.x:.3f},{accel_mps2.y:.3f},{accel_mps2.z:.3f}"
+                    )
+                    print(
+                        f"euler_rad= r={euler_rad.roll:.3f},p={euler_rad.pitch:.3f},y={euler_rad.yaw:.3f}"
+                    )
+                    correct_attitude = apply_imu_rotation_correction(
+                        euler_rad.roll, euler_rad.pitch, euler_rad.yaw
+                    )
+                    print(correct_attitude)
+                    print()
+                    R = rot3d(
+                        correct_attitude[0], correct_attitude[1], 0
+                    )
+                    feet_target_positions = {
+                        name: R @ pos for name, pos in feet_target_positions.items()
+                    }
+
+            if DEBUG_FOOT_POSITIONS:
+                # if int(t * 1000) % 5 == 0:
+                # print_foot_positions(feet_target_positions)
+                publish_feet_positions(feet_target_positions)
             # and the foot position after this target (i.e. one dt in the future)
             # this can be used to command the velocity as the actuator passes through the target for less jitter
-            foot_target_position_next = update_gait(t + dt, vel_command, omega_command)
+            feet_target_positions_next = update_gait(t + dt, vel_command, omega_command)
 
             # commands to be sent to the controllers. we'll do 12 at a time and send in a batch
             controller_commands = []
@@ -83,7 +138,7 @@ async def main():
             for leg in legs:
 
                 # get this leg's computed foot target position [x (m), y (m), z (m)]
-                foot_target_position_body_frame = foot_target_position[
+                foot_target_position_body_frame = feet_target_positions[
                     leg.name
                 ]  # in body frame
 
@@ -99,7 +154,7 @@ async def main():
                 # calling it on leg.inverse_kin lets us know which leg is using it so that we
 
                 # repeat, calculate the angles in the future
-                foot_target_position_body_frame_next = foot_target_position_next[
+                foot_target_position_body_frame_next = feet_target_positions_next[
                     leg.name
                 ]
                 foot_target_position_leg_frame_next = (
@@ -142,61 +197,30 @@ async def main():
             # result = await transport.cycle(controller_commands, request_attitude=True)
             # attitude = moteus_pi3hat.Attitude()  # create a container
 
-
-
-            if IMU_READ_IN_CYCLE:
-                # When request_attitude=True, the attitude is returned as a
-                # response from a "special" servo with ID -1 and the type
-                # moteus_pi3hat.CanAttitudeWrapper.
-                result = await transport.cycle(controller_commands, request_attitude=True)
-                # imu_result = [
-                #     x for x in result
-                #     if x.id == -1 and isinstance(x, moteus_pi3hat.CanAttitudeWrapper)][0]
-                
-                # this version uses () so that it's a generator then we will take the first that meets the condition with next() with the default being None
-                # instead of creating whole new list of everything that meets condition and could be empty which would mean the [0] is out of bounds and causes a crash
-                imu_result = next(
-                (x for x in result if x.id == -1 and isinstance(x, moteus_pi3hat.CanAttitudeWrapper)),
-                None,
+            last_imu_result = await cycle_commands_and_update_IMU(
+                last_imu_result, controller_commands, transport
             )
-            else:
-                
-                imu_result = await transport.attitude()
 
-            if imu_result is not None:
-                # we got something this time
-                # update the last_imu
-                last_imu_result = imu_result
-            
-            if last_imu_result is not None:
-                # have we ever got anything
-                # we'll use the last_imu everytime because it was either the last time we got something
-                # or it was just now we got something
-                
-                att = last_imu_result.attitude
-                print(f"attitude={att.w:.4f},{att.x:.4f},{att.y:.4f},{att.z:.4f}")
+            # if BALANCE_MODE:
 
-                rate_dps = last_imu_result.rate_dps
-                print(f"rate_dps={rate_dps.x:.3f},{rate_dps.y:.3f},{rate_dps.z:.3f}")
+            #     balance_command = (
+            #         -attitude[:2] * IMU_BALANCE_STIFFNESS
+            #     ) / dt  # go opposite of attitude
 
-                accel_mps2 = last_imu_result.accel_mps2
-                print(f"accel_mps2={accel_mps2.x:.3f},{accel_mps2.y:.3f},{accel_mps2.z:.3f}")
+            # # omega_command[0] = balance_command[0]
+            # # omega_command[1] = balance_command[1]
 
-                euler_rad = last_imu_result.euler_rad
-                print(f"euler_rad= r={euler_rad.roll:.3f},p={euler_rad.pitch:.3f},y={euler_rad.yaw:.3f}")
+            # # this will add the balance but let you still command
+            #     omega_command = np.array(
+            #         [
+            #             omega_x + balance_command[0],
+            #             omega_y + balance_command[1],
+            #             omega_z,
+            #         ]
+            #     )
 
+            # print(omega_command)
 
-                attitude = apply_imu_rotation_correction(euler_rad.roll, euler_rad.pitch, euler_rad.yaw)
-                print(apply_imu_rotation_correction(euler_rad.roll, euler_rad.pitch, euler_rad.yaw))
-                print()
-                
-                balance_command = (-attitude[:2] * IMU_BALANCE_STIFFNESS) / dt # go opposite of attitude
-            
-                omega_command[0] = balance_command[0]
-                omega_command[1] = balance_command[1]
-                
-                print(omega_command)
-            
             computation_time_end = time.time()
             computation_time = computation_time_end - computation_time_start
             await asyncio.sleep(
