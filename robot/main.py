@@ -1,17 +1,21 @@
 import asyncio
+import math
 import time
-
+import pygame
 import moteus_pi3hat
 import numpy as np
 from robot.config import (
     ACCEL_LIMIT,
+    ATTITUDE_MAX,
     BALANCE_MODE,
     CONTROL_LOOP_HZ,
     DEBUG_IMU,
     IMU_BALANCE_STIFFNESS,
     IMU_READ_IN_CYCLE,
     KEYBOARD_MODE,
+    LIN_VEL_MAX,
     MAX_TORQUE,
+    ROT_VEL_MAX,
     SIMULATED_MODE,
     VEL_LIMIT,
     WATCHDOG_TIMEOUT,
@@ -73,6 +77,12 @@ async def main():
 
         asyncio.create_task(keyboard_task(vel_command, omega_command))
 
+    pygame.init()
+    pygame.joystick.init()
+
+    xbox_controller = pygame.joystick.Joystick(0)
+    xbox_controller.init()
+
     last_imu_result = None  # well save the last one in case a new one doesnt arrive
 
     try:
@@ -82,6 +92,28 @@ async def main():
 
             # time elapsed since the very start of this script
             t = time.time() - start_time  # in seconds
+
+            pygame.event.pump()
+            left_x_axis = xbox_controller.get_axis(0)  # Left stick X
+            left_y_axis = xbox_controller.get_axis(1)  # Left stick Y
+
+            # x_axis_normalized = x_axis / 32767
+            # y_axis_normalized = y_axis / 32767
+            # actually they already are nvm
+
+            vel_command[0] = -left_y_axis * LIN_VEL_MAX[0]
+            vel_command[1] =  -left_x_axis * LIN_VEL_MAX[1]
+            
+            right_x_axis = xbox_controller.get_axis(3)  # Right stick X
+            right_y_axis = xbox_controller.get_axis(4)  # Right stick Y
+
+
+            
+            omega_command[2] = -right_x_axis * ROT_VEL_MAX[2]
+            
+            pitch_joystick = -right_y_axis * ATTITUDE_MAX[0]
+            # print(right_y_axis, pitch_joystick)
+            # print(x_axis, y_axis)
 
             # compute target foot positions
             feet_target_positions = update_gait(t, vel_command, omega_command)
@@ -97,7 +129,11 @@ async def main():
 
                 euler_rad = last_imu_result.euler_rad
 
-                attitude = apply_imu_rotation_correction(
+                # attitude = apply_imu_rotation_correction(
+                #     euler_rad.roll, euler_rad.pitch, euler_rad.yaw
+                # )
+
+                corrected_attitude = apply_imu_rotation_correction(
                     euler_rad.roll, euler_rad.pitch, euler_rad.yaw
                 )
                 if DEBUG_IMU:
@@ -111,22 +147,31 @@ async def main():
                     print(
                         f"euler_rad= r={euler_rad.roll:.3f},p={euler_rad.pitch:.3f},y={euler_rad.yaw:.3f}"
                     )
-                    correct_attitude = apply_imu_rotation_correction(
-                        euler_rad.roll, euler_rad.pitch, euler_rad.yaw
-                    )
-                    print(correct_attitude)
+                    print(corrected_attitude)
                     print()
-                    R = rot3d(
-                        correct_attitude[0], correct_attitude[1], 0
-                    )
-                    feet_target_positions = {
-                        name: R @ pos for name, pos in feet_target_positions.items()
-                    }
+                R = rot3d(corrected_attitude[0], -corrected_attitude[1], 0)
+                # actually rotate the feet around X Y zero (ignore z)
+                # so they don't rotate around the body origin
+                feet_target_positions_as_if_at_body = {
+                    name: np.array([pos[0], pos[1], 0.0])
+                    for name, pos in feet_target_positions.items()
+                }
+                
 
-            if DEBUG_FOOT_POSITIONS:
-                # if int(t * 1000) % 5 == 0:
-                # print_foot_positions(feet_target_positions)
-                publish_feet_positions(feet_target_positions)
+                feet_target_positions_as_if_at_body_rotated = {
+                    name: R @ pos
+                    for name, pos in feet_target_positions_as_if_at_body.items()
+                }
+                
+                feet_target_positions_with_balancing = {
+                    name: np.array([pos[0], pos[1], feet_target_positions[name][2]]) # but back the old z before rotation
+                    for name, pos in feet_target_positions_as_if_at_body_rotated.items()
+                }
+
+                if DEBUG_FOOT_POSITIONS:
+                    # if int(t * 1000) % 5 == 0:
+                    # print_foot_positions(feet_target_positions)
+                    publish_feet_positions(feet_target_positions_with_balancing)
             # and the foot position after this target (i.e. one dt in the future)
             # this can be used to command the velocity as the actuator passes through the target for less jitter
             feet_target_positions_next = update_gait(t + dt, vel_command, omega_command)
@@ -180,7 +225,8 @@ async def main():
                         controller_commands.append(
                             controllers[motor_id].make_position(
                                 position=radians_to_turns(target_angle_rad_clamped),
-                                velocity=radians_to_turns(target_angle_velocity),
+                                # velocity=radians_to_turns(target_angle_velocity),
+                                velocity=math.nan,
                                 accel_limit=ACCEL_LIMIT,
                                 velocity_limit=VEL_LIMIT,
                                 maximum_torque=MAX_TORQUE,

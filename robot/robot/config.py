@@ -16,7 +16,7 @@ IMU_READ_IN_CYCLE = True
 BALANCE_MODE = True
 
 # print IMU Data
-DEBUG_IMU = True
+DEBUG_IMU = False
 
 # print foot positions
 DEBUG_FOOT_POSITIONS = True
@@ -24,17 +24,23 @@ DEBUG_FOOT_POSITIONS = True
 # switches from hardcoded vel and omega commands to keyboard control
 KEYBOARD_MODE = False
 
-LIN_VEL = np.array(
-    [0.1, 0.1, 0.01]
+LIN_VEL_MAX = np.array(
+    [0.3, 0.3, 0.01]
 )  # applied [vx, vy, vz] in [m/s] for keyboard controls
-ROT_VEL = np.array(
-    [0.05, 0.05, 0.1]
+ROT_VEL_MAX = np.array(
+    [0.05, 0.05, 2.0]
 )  # applied [roll, pitch, yaw] in [rad/s] for keyboard controls
 
-IMU_BALANCE_STIFFNESS = 0.01  # TODO do like (robot_quat - imu_quat) * IMU_BALANCE_STIFFNESS * dt or some shit
+ATTITUDE_MODE = True
+
+ATTITUDE_MAX = np.array(
+    [45, 45] # roll pitch
+)
+
+IMU_BALANCE_STIFFNESS = 0.1  # TODO do like (robot_quat - imu_quat) * IMU_BALANCE_STIFFNESS * dt or some shit
 
 # Actuator parameters
-ACCEL_LIMIT = 100.0
+ACCEL_LIMIT = 200.0
 VEL_LIMIT = 1000.0
 MAX_TORQUE = 5.0
 WATCHDOG_TIMEOUT = 0.5
@@ -52,8 +58,7 @@ LEGS_CONFIG = {
         "gait_offset": 0.0,
         "nominal_pos_body_frame": (
             +ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0],
-            -ORIGIN_TO_HIP[1]
-            - HIP_TO_FOOT_NOMINAL[1],
+            -ORIGIN_TO_HIP[1] + HIP_TO_FOOT_NOMINAL[1],
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (+ORIGIN_TO_HIP[0], -(ORIGIN_TO_HIP[1]), +ORIGIN_TO_HIP[2]),
@@ -72,7 +77,7 @@ LEGS_CONFIG = {
         # "nominal_pos": (L, -W, 0.0),
         "nominal_pos_body_frame": (
             +ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0],
-            +ORIGIN_TO_HIP[1] + HIP_TO_FOOT_NOMINAL[1],
+            +ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1],
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (+ORIGIN_TO_HIP[0], +ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
@@ -90,7 +95,7 @@ LEGS_CONFIG = {
         "gait_offset": 0.0,
         "nominal_pos_body_frame": (
             -(ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0]),
-            +ORIGIN_TO_HIP[1] + HIP_TO_FOOT_NOMINAL[1],
+            +ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1],
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (-ORIGIN_TO_HIP[0], +ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
@@ -108,7 +113,7 @@ LEGS_CONFIG = {
         "gait_offset": 0.5,
         "nominal_pos_body_frame": (
             -(ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0]),
-            -ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1],
+            -ORIGIN_TO_HIP[1] + HIP_TO_FOOT_NOMINAL[1],
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (-ORIGIN_TO_HIP[0], -ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),

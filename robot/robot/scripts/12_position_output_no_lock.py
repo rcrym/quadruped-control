@@ -26,6 +26,7 @@ async def main():
 
     try:
         while True:
+            dt = 1.0 / CONTROL_LOOP_HZ
 
             # Query only — no position/velocity commands to avoid locking motors
             commands = [
@@ -64,7 +65,7 @@ async def main():
 
             print("\n(Motor order per leg: Hip, Shoulder, Knee)")
 
-            await asyncio.sleep(CONTROL_LOOP_HZ)
+            await asyncio.sleep(dt)
     finally:
         print("Monitoring stopped.")
 

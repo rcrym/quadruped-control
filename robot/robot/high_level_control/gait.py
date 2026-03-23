@@ -146,6 +146,7 @@ def update_gait(t: float, v: NDArray[np.float64], omega: NDArray[np.float64]) ->
             
             new_position[0] += offset_xy[0]
             new_position[1] += offset_xy[1]
+            # new_position[2] += offset_z + swing_height * sin(pi * swing_phase)
             new_position[2] += offset_z
             
 
