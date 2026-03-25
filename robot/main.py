@@ -87,8 +87,12 @@ async def main():
     last_imu_result = None  # well save the last one in case a new one doesnt arrive
     roll_integral = 0.0
     pitch_integral = 0.0
+    
+
+
     try:
         while True:
+            BALANCE_MODE = xbox_controller.get_button(0)
             # record timestamp of computation start
             computation_time_start = time.time()
 
