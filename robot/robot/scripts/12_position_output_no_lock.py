@@ -31,7 +31,7 @@ async def main():
             # Query only — no position/velocity commands to avoid locking motors
             commands = [
                 controllers[i].make_query()
-                for i in range(1, 13)
+                for i in range(3, 4)
             ]
 
             results = await transport.cycle(commands)
@@ -47,21 +47,21 @@ async def main():
 
             print("=== QUADRUPED JOINT ANGLES (deg) ===\n")
 
-            print("Front Left   :", f"{positions[1]:7.2f}",
-                f"{positions[2]:7.2f}",
-                f"{positions[3]:7.2f}")
+            print("Front Left   :", f"{positions[1]:7.2f}",)
+                # f"{positions[2]:7.2f}",
+                # f"{positions[3]:7.2f}")
 
-            print("Front Right  :", f"{positions[4]:7.2f}",
-                f"{positions[5]:7.2f}",
-                f"{positions[6]:7.2f}")
+            # print("Front Right  :", f"{positions[4]:7.2f}",
+            #     f"{positions[5]:7.2f}",
+            #     f"{positions[6]:7.2f}")
 
-            print("Rear Right    :", f"{positions[7]:7.2f}",
-                f"{positions[8]:7.2f}",
-                f"{positions[9]:7.2f}")
+            # print("Rear Right    :", f"{positions[7]:7.2f}",
+            #     f"{positions[8]:7.2f}",
+            #     f"{positions[9]:7.2f}")
 
-            print("Rear Left   :", f"{positions[10]:7.2f}",
-                f"{positions[11]:7.2f}",
-                f"{positions[12]:7.2f}")
+            # print("Rear Left   :", f"{positions[10]:7.2f}",
+            #     f"{positions[11]:7.2f}",
+            #     f"{positions[12]:7.2f}")
 
             print("\n(Motor order per leg: Hip, Shoulder, Knee)")
 

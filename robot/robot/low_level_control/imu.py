@@ -16,6 +16,7 @@
 
 
 from math import radians
+import math
 
 from moteus_pi3hat import CanAttitudeWrapper, Pi3HatRouter
 import moteus_pi3hat
@@ -34,6 +35,17 @@ def apply_imu_rotation_correction(
     yaw = -reported_yaw
 
     return np.array([roll, pitch, yaw])
+
+def apply_imu_rotation_correction_dps_to_rad_s(
+    reported_roll_dps: float, reported_pitch_dps: float, reported_yaw_dps: float
+):
+    roll = reported_pitch_dps
+
+    pitch = -reported_roll_dps
+
+    yaw = -reported_yaw_dps
+
+    return np.array([math.radians(roll), math.radians(pitch), math.radians(yaw)])
 
 
 # takes controller commands if talking to

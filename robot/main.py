@@ -30,6 +30,7 @@ from robot.low_level_control.utils.async_stop_all_motors import async_stop_all_m
 from robot.low_level_control.create_transport import create_transport
 from robot.low_level_control.imu import (
     apply_imu_rotation_correction,
+    apply_imu_rotation_correction_dps_to_rad_s,
     cycle_commands_and_update_IMU,
 )
 from robot.config import DEBUG_FOOT_POSITIONS
@@ -84,7 +85,8 @@ async def main():
     xbox_controller.init()
 
     last_imu_result = None  # well save the last one in case a new one doesnt arrive
-
+    roll_integral = 0.0
+    pitch_integral = 0.0
     try:
         while True:
             # record timestamp of computation start
@@ -118,6 +120,7 @@ async def main():
             # compute target foot positions
             feet_target_positions = update_gait(t, vel_command, omega_command)
 
+            feet_target_positions_with_balancing = None
             # rotate feet_target_positions by the imu around z
             if last_imu_result is not None and BALANCE_MODE:
 
@@ -149,7 +152,33 @@ async def main():
                     )
                     print(corrected_attitude)
                     print()
-                R = rot3d(corrected_attitude[0], -corrected_attitude[1], 0)
+
+                correct_rate_rad_s = apply_imu_rotation_correction_dps_to_rad_s(rate_dps.x, rate_dps.y, rate_dps.z)
+                roll_error = corrected_attitude[0]
+                pitch_error = corrected_attitude[1]
+                roll_rate = correct_rate_rad_s[0]
+                pitch_rate = correct_rate_rad_s[1]
+
+                Kp = 1.0
+                Kd = 0.0
+                # print(f"pitch_error={pitch_error:.3f} pitch_rate={pitch_rate:.3f}")
+
+                # R = rot3d(-(roll_error * Kp - roll_rate * Kd), -(pitch_error * Kp - pitch_rate * Kd), 0)
+                roll_integral += roll_error * dt
+                pitch_integral += pitch_error * dt
+                roll_integral = clamp(roll_integral, -0.3, 0.3)
+                pitch_integral = clamp(pitch_integral, -0.3, 0.3)
+                Ki = 10.0
+                R = rot3d(
+                    -(roll_error * Kp + roll_integral * Ki - roll_rate * Kd),
+                    -(pitch_error * Kp + pitch_integral * Ki - pitch_rate * Kd),
+                    0
+                )
+                print(
+                    -(roll_error * Kp + roll_integral * Ki - roll_rate * Kd),
+                    -(pitch_error * Kp + pitch_integral * Ki - pitch_rate * Kd),
+                    0
+                )
                 # actually rotate the feet around X Y zero (ignore z)
                 # so they don't rotate around the body origin
                 feet_target_positions_as_if_at_body = {
@@ -164,7 +193,7 @@ async def main():
                 }
                 
                 feet_target_positions_with_balancing = {
-                    name: np.array([pos[0], pos[1], feet_target_positions[name][2]]) # but back the old z before rotation
+                    name: np.array([pos[0], pos[1], feet_target_positions[name][2] + pos[2]]) # but back the old z before rotation
                     for name, pos in feet_target_positions_as_if_at_body_rotated.items()
                 }
 
@@ -182,10 +211,16 @@ async def main():
             # for all four legs (see legs.py)
             for leg in legs:
 
-                # get this leg's computed foot target position [x (m), y (m), z (m)]
-                foot_target_position_body_frame = feet_target_positions[
-                    leg.name
-                ]  # in body frame
+
+                if BALANCE_MODE and feet_target_positions_with_balancing:
+                    foot_target_position_body_frame = feet_target_positions_with_balancing[
+                        leg.name
+                    ]  # in body frame
+                else:
+                    # get this leg's computed foot target position [x (m), y (m), z (m)]
+                    foot_target_position_body_frame = feet_target_positions[
+                        leg.name
+                    ]  # in body frame
 
                 # subtract the vector to get to the hip so now the foot position is relative to the hip. i.e. what inverse kin wants
                 foot_target_position_leg_frame = (
@@ -202,6 +237,8 @@ async def main():
                 foot_target_position_body_frame_next = feet_target_positions_next[
                     leg.name
                 ]
+                # foot_target_position_body_frame_next[1] *= leg.y_sign_flip
+                
                 foot_target_position_leg_frame_next = (
                     foot_target_position_body_frame_next - leg.origin_to_hip
                 )

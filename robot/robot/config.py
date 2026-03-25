@@ -7,7 +7,7 @@ from robot.constants import HIP_TO_FOOT_NOMINAL, ORIGIN_TO_HIP
 
 # this is if you want to run the loop but print target ang pos and ang vel
 # commands will NOT be cycled by transport
-SIMULATED_MODE = True
+SIMULATED_MODE = False
 
 # request to read from imu
 IMU_READ_IN_CYCLE = True
@@ -58,12 +58,12 @@ LEGS_CONFIG = {
         "gait_offset": 0.0,
         "nominal_pos_body_frame": (
             +ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0],
-            -ORIGIN_TO_HIP[1] + HIP_TO_FOOT_NOMINAL[1],
+            -ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1],
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (+ORIGIN_TO_HIP[0], -(ORIGIN_TO_HIP[1]), +ORIGIN_TO_HIP[2]),
         "theta_sign_flips": (1, 1, 1),
-        "y_sign_flip": +1,
+        "y_sign_flip": -1,
         "offsets": (-math.pi / 6, -math.pi / 4, +math.radians(57.31)),
     },
     "FR": {
@@ -77,12 +77,12 @@ LEGS_CONFIG = {
         # "nominal_pos": (L, -W, 0.0),
         "nominal_pos_body_frame": (
             +ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0],
-            +ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1],
+            +ORIGIN_TO_HIP[1] + HIP_TO_FOOT_NOMINAL[1],
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (+ORIGIN_TO_HIP[0], +ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
         "theta_sign_flips": (-1, -1, -1),
-        "y_sign_flip": -1,
+        "y_sign_flip": +1,
         "offsets": (+math.pi / 6, +math.pi / 4, -math.radians(57.31)),
     },
     "RR": {
@@ -94,13 +94,13 @@ LEGS_CONFIG = {
         ),
         "gait_offset": 0.0,
         "nominal_pos_body_frame": (
-            -(ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0]),
-            +ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1],
+            -ORIGIN_TO_HIP[0] - HIP_TO_FOOT_NOMINAL[0],
+            +ORIGIN_TO_HIP[1] + HIP_TO_FOOT_NOMINAL[1],
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (-ORIGIN_TO_HIP[0], +ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
         "theta_sign_flips": (1, -1, -1),
-        "y_sign_flip": -1,
+        "y_sign_flip": +1,
         "offsets": (-math.pi / 6, +math.pi / 4, -math.radians(57.31)),
     },
     "RL": {
@@ -112,13 +112,13 @@ LEGS_CONFIG = {
         ),
         "gait_offset": 0.5,
         "nominal_pos_body_frame": (
-            -(ORIGIN_TO_HIP[0] + HIP_TO_FOOT_NOMINAL[0]),
-            -ORIGIN_TO_HIP[1] + HIP_TO_FOOT_NOMINAL[1],
+            -ORIGIN_TO_HIP[0] - HIP_TO_FOOT_NOMINAL[0],
+            -ORIGIN_TO_HIP[1] - HIP_TO_FOOT_NOMINAL[1],
             +ORIGIN_TO_HIP[2] + HIP_TO_FOOT_NOMINAL[2],
         ),
         "origin_to_hip": (-ORIGIN_TO_HIP[0], -ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
         "theta_sign_flips": (-1, 1, 1),
-        "y_sign_flip": +1,
+        "y_sign_flip": -1,
         "offsets": (+math.pi / 6, -math.pi / 4, +math.radians(57.31)),
     },
 }
