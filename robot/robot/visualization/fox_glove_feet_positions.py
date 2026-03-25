@@ -5,6 +5,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 def publish_feet_positions(feet_positions: dict[str, NDArray[np.float64]]):
+
     now = time.time_ns()
 
     ts = Timestamp(

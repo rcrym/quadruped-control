@@ -12,11 +12,13 @@ SIMULATED_MODE = False
 # request to read from imu
 IMU_READ_IN_CYCLE = True
 
+PEE_MODE = False
+
 # apply imu balance correction
 BALANCE_MODE = False
 
 # print IMU Data
-DEBUG_IMU = False
+DEBUG_IMU = True
 
 # print foot positions
 DEBUG_FOOT_POSITIONS = True
@@ -40,9 +42,9 @@ ATTITUDE_MAX = np.array(
 IMU_BALANCE_STIFFNESS = 0.1  # TODO do like (robot_quat - imu_quat) * IMU_BALANCE_STIFFNESS * dt or some shit
 
 # Actuator parameters
-ACCEL_LIMIT = 500.0
+ACCEL_LIMIT = 100.0
 VEL_LIMIT = 1000.0
-MAX_TORQUE = 10.0
+MAX_TORQUE = 3.0
 WATCHDOG_TIMEOUT = 0.5
 # Software parameters
 CONTROL_LOOP_HZ = 100

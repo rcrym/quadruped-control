@@ -15,6 +15,7 @@ from robot.config import (
     KEYBOARD_MODE,
     LIN_VEL_MAX,
     MAX_TORQUE,
+    PEE_MODE,
     ROT_VEL_MAX,
     SIMULATED_MODE,
     VEL_LIMIT,
@@ -81,8 +82,8 @@ async def main():
     pygame.init()
     pygame.joystick.init()
 
-    xbox_controller = pygame.joystick.Joystick(0)
-    xbox_controller.init()
+    game_controller = pygame.joystick.Joystick(0)
+    game_controller.init()
 
     last_imu_result = None  # well save the last one in case a new one doesnt arrive
     roll_integral = 0.0
@@ -92,7 +93,7 @@ async def main():
 
     try:
         while True:
-            BALANCE_MODE = xbox_controller.get_button(0)
+            BALANCE_MODE = game_controller.get_button(0)
             # record timestamp of computation start
             computation_time_start = time.time()
 
@@ -100,8 +101,8 @@ async def main():
             t = time.time() - start_time  # in seconds
 
             pygame.event.pump()
-            left_x_axis = xbox_controller.get_axis(0)  # Left stick X
-            left_y_axis = xbox_controller.get_axis(1)  # Left stick Y
+            left_x_axis = game_controller.get_axis(0)  # Left stick X
+            left_y_axis = game_controller.get_axis(1)  # Left stick Y
 
             # x_axis_normalized = x_axis / 32767
             # y_axis_normalized = y_axis / 32767
@@ -110,12 +111,15 @@ async def main():
             vel_command[0] = -left_y_axis * LIN_VEL_MAX[0]
             vel_command[1] =  left_x_axis * LIN_VEL_MAX[1]
             
-            right_x_axis = xbox_controller.get_axis(3)  # Right stick X
-            right_y_axis = xbox_controller.get_axis(4)  # Right stick Y
-
-
+            right_x_axis = game_controller.get_axis(3)  # Right stick X
+            right_y_axis = game_controller.get_axis(4)  # Right stick Y
+            trigger = game_controller.get_axis(5)  # Right stick Y
+            # print((trigger + 1)/2)
             
-            omega_command[2] = right_x_axis * ROT_VEL_MAX[2]
+
+
+            if not BALANCE_MODE:
+                omega_command[2] = right_x_axis * ROT_VEL_MAX[2]
             # vel_command[2] = right_y_axis * LIN_VEL_MAX[2]
             
             # pitch_joystick = -right_y_axis * ATTITUDE_MAX[0]
@@ -124,7 +128,7 @@ async def main():
 
             # compute target foot positions
             feet_target_positions = update_gait(t, vel_command, omega_command)
-            
+            foot_to_triangle_centroid = None
             feet_target_positions_with_balancing = None
             # rotate feet_target_positions by the imu around z
             if last_imu_result is not None and BALANCE_MODE:
@@ -159,8 +163,13 @@ async def main():
                     print()
 
                 correct_rate_rad_s = apply_imu_rotation_correction_dps_to_rad_s(rate_dps.x, rate_dps.y, rate_dps.z)
-                roll_error = corrected_attitude[0]
-                pitch_error = corrected_attitude[1]
+                
+                roll_target = math.radians(5.0) * right_x_axis
+                pitch_target = math.radians(5.0) * right_y_axis
+                print(roll_target, pitch_target)
+                
+                roll_error = corrected_attitude[0] - roll_target
+                pitch_error = corrected_attitude[1] - pitch_target
                 roll_rate = correct_rate_rad_s[0]
                 pitch_rate = correct_rate_rad_s[1]
 
@@ -202,6 +211,14 @@ async def main():
                     for name, pos in feet_target_positions_as_if_at_body_rotated.items()
                 }
 
+                
+                (FL_nom_x, FL_nom_y), (FR_nom_x, FR_nom_y), (RR_nom_x, RR_nom_y) = [feet_target_positions_with_balancing[leg.name][:2] for leg in legs[:3]]
+                
+
+
+                triangle_centroid = np.array([(FL_nom_x + FR_nom_x + RR_nom_x) / 3, (FL_nom_y + FR_nom_y + RR_nom_y) / 3])
+                foot_to_triangle_centroid = triangle_centroid * -1
+
                 if DEBUG_FOOT_POSITIONS:
                     # if int(t * 1000) % 5 == 0:
                     # print_foot_positions(feet_target_positions)
@@ -221,11 +238,18 @@ async def main():
                     foot_target_position_body_frame = feet_target_positions_with_balancing[
                         leg.name
                     ]  # in body frame
+                    if foot_to_triangle_centroid is not None:
+                        print(foot_to_triangle_centroid * (trigger + 1)/2)
+                        foot_target_position_body_frame[:2] += foot_to_triangle_centroid * (trigger + 1)/2
+                        if leg.name == "RL":
+                            # foot_target_position_body_frame = leg.nominal_pos_body_frame.copy()
+                            foot_target_position_body_frame[2] = foot_target_position_body_frame[2] + 0.10 * (trigger + 1)/2
                 else:
                     # get this leg's computed foot target position [x (m), y (m), z (m)]
                     foot_target_position_body_frame = feet_target_positions[
                         leg.name
                     ]  # in body frame
+                    
                     foot_target_position_body_frame[2] += 0.05 * right_y_axis
 
                 # subtract the vector to get to the hip so now the foot position is relative to the hip. i.e. what inverse kin wants
