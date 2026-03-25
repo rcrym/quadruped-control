@@ -13,7 +13,7 @@ SIMULATED_MODE = False
 IMU_READ_IN_CYCLE = True
 
 # apply imu balance correction
-BALANCE_MODE = True
+BALANCE_MODE = False
 
 # print IMU Data
 DEBUG_IMU = False
@@ -25,7 +25,7 @@ DEBUG_FOOT_POSITIONS = True
 KEYBOARD_MODE = False
 
 LIN_VEL_MAX = np.array(
-    [0.3, 0.3, 0.01]
+    [0.25, 0.25, 0.01]
 )  # applied [vx, vy, vz] in [m/s] for keyboard controls
 ROT_VEL_MAX = np.array(
     [0.05, 0.05, 2.0]
@@ -40,9 +40,9 @@ ATTITUDE_MAX = np.array(
 IMU_BALANCE_STIFFNESS = 0.1  # TODO do like (robot_quat - imu_quat) * IMU_BALANCE_STIFFNESS * dt or some shit
 
 # Actuator parameters
-ACCEL_LIMIT = 200.0
+ACCEL_LIMIT = 500.0
 VEL_LIMIT = 1000.0
-MAX_TORQUE = 5.0
+MAX_TORQUE = 10.0
 WATCHDOG_TIMEOUT = 0.5
 # Software parameters
 CONTROL_LOOP_HZ = 100

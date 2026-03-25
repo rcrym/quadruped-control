@@ -29,7 +29,7 @@ def update_gait(t: float, v: NDArray[np.float64], omega: NDArray[np.float64]) ->
     v        : velocity vector np.array([vx, vy]) in body frame [m/s]
     omega_z  : yaw rate [rad/s], positive is turn left i.e. RHR
     """
-    stride_period   = 0.5 # how long is a full stride cycle (stance + swing) in [s]. a foot returns to its original position every stride_period
+    stride_period   = 1.0 # how long is a full stride cycle (stance + swing) in [s]. a foot returns to its original position every stride_period
     
     stance_ratio    = 0.5 # what fraction of a stride period is stancing
     

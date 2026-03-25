@@ -104,22 +104,23 @@ async def main():
             # actually they already are nvm
 
             vel_command[0] = -left_y_axis * LIN_VEL_MAX[0]
-            vel_command[1] =  -left_x_axis * LIN_VEL_MAX[1]
+            vel_command[1] =  left_x_axis * LIN_VEL_MAX[1]
             
             right_x_axis = xbox_controller.get_axis(3)  # Right stick X
             right_y_axis = xbox_controller.get_axis(4)  # Right stick Y
 
 
             
-            omega_command[2] = -right_x_axis * ROT_VEL_MAX[2]
+            omega_command[2] = right_x_axis * ROT_VEL_MAX[2]
+            # vel_command[2] = right_y_axis * LIN_VEL_MAX[2]
             
-            pitch_joystick = -right_y_axis * ATTITUDE_MAX[0]
+            # pitch_joystick = -right_y_axis * ATTITUDE_MAX[0]
             # print(right_y_axis, pitch_joystick)
             # print(x_axis, y_axis)
 
             # compute target foot positions
             feet_target_positions = update_gait(t, vel_command, omega_command)
-
+            
             feet_target_positions_with_balancing = None
             # rotate feet_target_positions by the imu around z
             if last_imu_result is not None and BALANCE_MODE:
@@ -168,17 +169,17 @@ async def main():
                 pitch_integral += pitch_error * dt
                 roll_integral = clamp(roll_integral, -0.3, 0.3)
                 pitch_integral = clamp(pitch_integral, -0.3, 0.3)
-                Ki = 10.0
+                Ki = 2.0
                 R = rot3d(
                     -(roll_error * Kp + roll_integral * Ki - roll_rate * Kd),
                     -(pitch_error * Kp + pitch_integral * Ki - pitch_rate * Kd),
                     0
                 )
-                print(
-                    -(roll_error * Kp + roll_integral * Ki - roll_rate * Kd),
-                    -(pitch_error * Kp + pitch_integral * Ki - pitch_rate * Kd),
-                    0
-                )
+                # print(
+                #     -(roll_error * Kp + roll_integral * Ki - roll_rate * Kd),
+                #     -(pitch_error * Kp + pitch_integral * Ki - pitch_rate * Kd),
+                #     0
+                # )
                 # actually rotate the feet around X Y zero (ignore z)
                 # so they don't rotate around the body origin
                 feet_target_positions_as_if_at_body = {
@@ -221,6 +222,7 @@ async def main():
                     foot_target_position_body_frame = feet_target_positions[
                         leg.name
                     ]  # in body frame
+                    foot_target_position_body_frame[2] += 0.05 * right_y_axis
 
                 # subtract the vector to get to the hip so now the foot position is relative to the hip. i.e. what inverse kin wants
                 foot_target_position_leg_frame = (
