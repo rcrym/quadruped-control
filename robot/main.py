@@ -166,7 +166,7 @@ async def main():
                 
                 roll_target = math.radians(5.0) * right_x_axis
                 pitch_target = math.radians(5.0) * right_y_axis
-                print(roll_target, pitch_target)
+                # print(roll_target, pitch_target)
                 
                 roll_error = corrected_attitude[0] - roll_target
                 pitch_error = corrected_attitude[1] - pitch_target

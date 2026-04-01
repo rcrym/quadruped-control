@@ -66,7 +66,7 @@ LEGS_CONFIG = {
         "origin_to_hip": (+ORIGIN_TO_HIP[0], -(ORIGIN_TO_HIP[1]), +ORIGIN_TO_HIP[2]),
         "theta_sign_flips": (1, 1, 1),
         "y_sign_flip": -1,
-        "offsets": (-math.pi / 6, -math.pi / 4, +math.radians(57.31)),
+        "offsets": (-math.pi / 6, -math.pi / 4, +math.radians(57.37)),
     },
     "FR": {
         "motor_ids": (4, 5, 6),
@@ -85,7 +85,7 @@ LEGS_CONFIG = {
         "origin_to_hip": (+ORIGIN_TO_HIP[0], +ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
         "theta_sign_flips": (-1, -1, -1),
         "y_sign_flip": +1,
-        "offsets": (+math.pi / 6, +math.pi / 4, -math.radians(57.31)),
+        "offsets": (+math.pi / 6, +math.pi / 4, -math.radians(57.37)),
     },
     "RR": {
         "motor_ids": (7, 8, 9),
@@ -103,7 +103,7 @@ LEGS_CONFIG = {
         "origin_to_hip": (-ORIGIN_TO_HIP[0], +ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
         "theta_sign_flips": (1, -1, -1),
         "y_sign_flip": +1,
-        "offsets": (-math.pi / 6, +math.pi / 4, -math.radians(57.31)),
+        "offsets": (-math.pi / 6, +math.pi / 4, -math.radians(57.37)),
     },
     "RL": {
         "motor_ids": (10, 11, 12),
@@ -121,6 +121,6 @@ LEGS_CONFIG = {
         "origin_to_hip": (-ORIGIN_TO_HIP[0], -ORIGIN_TO_HIP[1], +ORIGIN_TO_HIP[2]),
         "theta_sign_flips": (-1, 1, 1),
         "y_sign_flip": -1,
-        "offsets": (+math.pi / 6, -math.pi / 4, +math.radians(57.31)),
+        "offsets": (+math.pi / 6, -math.pi / 4, +math.radians(57.37)),
     },
 }
