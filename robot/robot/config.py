@@ -48,6 +48,7 @@ MAX_TORQUE = 3.0
 WATCHDOG_TIMEOUT = 0.5
 # Software parameters
 CONTROL_LOOP_HZ = 100
+CONTROL_LOOP_HZ_RL = 50
 
 LEGS_CONFIG = {
     "FL": {

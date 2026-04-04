@@ -47,6 +47,44 @@ def apply_imu_rotation_correction_dps_to_rad_s(
 
     return np.array([math.radians(roll), math.radians(pitch), math.radians(yaw)])
 
+async def get_imu_data(transport: Pi3HatRouter, last_imu_result):
+    imu_result = await transport.attitude()
+    if imu_result is not None:
+        last_imu_result = imu_result
+    return last_imu_result
+
+
+# RL uses different coordinate frame
+
+# figure it out by turning dog around
+def apply_imu_rotation_correction_RL(
+    reported_roll: float, reported_pitch: float, reported_yaw: float
+):
+    roll = reported_pitch
+
+    pitch = -(reported_roll + radians(90))  # pi3 hat is pitched by 90
+
+    yaw = -reported_yaw
+
+    return np.array([roll, pitch, yaw])
+
+def apply_imu_rotation_correction_dps_to_rad_s_RL(
+    reported_roll_dps: float, reported_pitch_dps: float, reported_yaw_dps: float
+):
+    roll = reported_pitch_dps
+
+    pitch = -reported_roll_dps
+
+    yaw = -reported_yaw_dps
+
+    return np.array([math.radians(roll), math.radians(pitch), math.radians(yaw)])
+
+
+
+
+
+
+
 
 # takes controller commands if talking to
 async def cycle_commands_and_update_IMU(

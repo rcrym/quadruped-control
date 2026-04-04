@@ -17,3 +17,6 @@ def quaternion_to_euler(w: float, x, y, z):
   r = Rotation.from_quat([x, y, z, w], scalar_first=True)
   euler = r.as_euler('xyz',  degrees=True)  # or degrees=False for radians
   return euler
+
+def lerp(a, b, t):
+    return a + max(0.0, min(t, 1.0)) * (b - a)
