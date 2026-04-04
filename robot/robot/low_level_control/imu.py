@@ -23,29 +23,114 @@ import moteus_pi3hat
 import numpy as np
 from robot.config import IMU_READ_IN_CYCLE, DEBUG_IMU
 
+async def get_imu_data(transport: Pi3HatRouter, last_imu_result: CanAttitudeWrapper | None):
+    imu_result = await transport.attitude()
+    if imu_result is not None:
+        last_imu_result = imu_result
+    return last_imu_result
 
 # figure it out by turning dog around
 def apply_imu_rotation_correction(
     reported_roll: float, reported_pitch: float, reported_yaw: float
 ):
-    roll = reported_pitch
+    
+    # X is pitch, Y is roll, Z is yaw
+    print("reported imu euler angles (rad):", reported_roll, reported_pitch, reported_yaw)
+    
+    
+    x = reported_roll + radians(90)  # pi3 hat is pitched by 90
 
-    pitch = -(reported_roll + radians(90))  # pi3 hat is pitched by 90
+    y = -reported_pitch  # pi3 hat is pitched by 90
 
-    yaw = -reported_yaw
+    z = -reported_yaw
 
-    return np.array([roll, pitch, yaw])
+
+
+
+
+    return np.array([x, y, z])
+
+
+imu_offset_body = np.array([53.25000 / 1000, 58.60000 / 1000, 0.0])  # in meters, in body frame after mounting correction
+
+
+def apply_imu_rotation_correction_accel_mps2(
+    reported_accel_x_mps2: float, reported_accel_y_mps2: float, reported_accel_z_mps2: float):
+    x = -reported_accel_x_mps2
+    y = -reported_accel_y_mps2
+    z = reported_accel_z_mps2
+    accel_body = np.array([x, y, z])
+    return accel_body
 
 def apply_imu_rotation_correction_dps_to_rad_s(
     reported_roll_dps: float, reported_pitch_dps: float, reported_yaw_dps: float
 ):
-    roll = reported_pitch_dps
+    
+    
+    
+    
+    x = -reported_pitch_dps
 
-    pitch = -reported_roll_dps
+    y = -reported_roll_dps
 
-    yaw = -reported_yaw_dps
+    z = reported_yaw_dps
+    
+    
+    return np.array([math.radians(x), math.radians(y), math.radians(z)])
 
-    return np.array([math.radians(roll), math.radians(pitch), math.radians(yaw)])
+
+
+
+
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+def projected_gravity(quat_wxyz):
+    # quat is w,x,y,z
+    r = Rotation.from_quat([quat_wxyz[1], quat_wxyz[2], quat_wxyz[3], quat_wxyz[0]])  # scipy uses xyzw
+    gravity_world = np.array([0, 0, -1])
+    return r.inv().apply(gravity_world)
+
+
+# def process_imu(accel_raw, omega_dps, quat_wxyz, mounting_rotation, imu_offset_body):
+#     """
+#     mounting_rotation: scipy Rotation object for IMU mounting correction
+#     imu_offset_body: offset from CoM in body frame (after mounting correction)
+#     """
+#     # step 1: convert to rad/s
+#     omega_raw = np.array(omega_dps) * (np.pi / 180.0)
+    
+#     # step 2: apply mounting rotation to get body frame quantities
+#     accel_body = mounting_rotation.apply(accel_raw)
+#     omega_body = mounting_rotation.apply(omega_raw)
+    
+#     # step 3: offset correction in body frame
+#     centripetal = np.cross(omega_body, np.cross(omega_body, imu_offset_body))
+#     accel_corrected = accel_body - centripetal
+    
+#     # step 4: projected gravity using corrected quaternion
+#     # need to combine mounting rotation into quaternion too
+#     proj_grav = projected_gravity(quat_wxyz, mounting_rotation)
+    
+#     return accel_corrected, omega_body, proj_grav
+
+
+
+
+# def apply_imu_rotation_correction_dps_to_rad_s(
+#     reported_roll_dps: float, reported_pitch_dps: float, reported_yaw_dps: float
+# ):
+    
+    
+    
+    
+#     roll = reported_pitch_dps
+
+#     pitch = -reported_roll_dps
+
+#     yaw = -reported_yaw_dps
+
+#     return np.array([math.radians(roll), math.radians(pitch), math.radians(yaw)])
 
 
 # takes controller commands if talking to

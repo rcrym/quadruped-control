@@ -7,7 +7,7 @@ from robot.constants import HIP_TO_FOOT_NOMINAL, ORIGIN_TO_HIP
 
 # this is if you want to run the loop but print target ang pos and ang vel
 # commands will NOT be cycled by transport
-SIMULATED_MODE = False
+SIMULATED_MODE = True
 
 # request to read from imu
 IMU_READ_IN_CYCLE = True
@@ -15,7 +15,7 @@ IMU_READ_IN_CYCLE = True
 PEE_MODE = False
 
 # apply imu balance correction
-BALANCE_MODE = False
+BALANCE_MODE = True
 
 # print IMU Data
 DEBUG_IMU = True

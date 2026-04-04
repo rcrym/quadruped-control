@@ -164,8 +164,8 @@ async def main():
 
                 correct_rate_rad_s = apply_imu_rotation_correction_dps_to_rad_s(rate_dps.x, rate_dps.y, rate_dps.z)
                 
-                roll_target = math.radians(5.0) * right_x_axis
-                pitch_target = math.radians(5.0) * right_y_axis
+                roll_target = math.radians(10.0) * right_x_axis
+                pitch_target = math.radians(10.0) * right_y_axis
                 print(roll_target, pitch_target)
                 
                 roll_error = corrected_attitude[0] - roll_target
