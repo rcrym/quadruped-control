@@ -28,24 +28,38 @@ from robot.config import IMU_READ_IN_CYCLE, DEBUG_IMU
 def apply_imu_rotation_correction(
     reported_roll: float, reported_pitch: float, reported_yaw: float
 ):
-    roll = reported_pitch
+    
+    # X is pitch, Y is roll, Z is yaw
+    print("reported imu euler angles (rad):", reported_roll, reported_pitch, reported_yaw)
+    
+    
+    x = reported_roll + radians(90)  # pi3 hat is pitched by 90
 
-    pitch = -(reported_roll + radians(90))  # pi3 hat is pitched by 90
+    y = -reported_pitch  # pi3 hat is pitched by 90
 
-    yaw = -reported_yaw
+    z = -reported_yaw
 
-    return np.array([roll, pitch, yaw])
+
+
+
+
+    return np.array([x, y, z])
 
 def apply_imu_rotation_correction_dps_to_rad_s(
     reported_roll_dps: float, reported_pitch_dps: float, reported_yaw_dps: float
 ):
-    roll = reported_pitch_dps
+    
+    
+    
+    
+    x = -reported_pitch_dps
 
-    pitch = -reported_roll_dps
+    y = -reported_roll_dps
 
-    yaw = -reported_yaw_dps
-
-    return np.array([math.radians(roll), math.radians(pitch), math.radians(yaw)])
+    z = reported_yaw_dps
+    
+    
+    return np.array([math.radians(x), math.radians(y), math.radians(z)])
 
 async def get_imu_data(transport: Pi3HatRouter, last_imu_result):
     imu_result = await transport.attitude()
