@@ -29,14 +29,14 @@ def update_gait(t: float, v: NDArray[np.float64], omega: NDArray[np.float64]) ->
     v        : velocity vector np.array([vx, vy]) in body frame [m/s]
     omega_z  : yaw rate [rad/s], positive is turn left i.e. RHR
     """
-    stride_period   = 1.0 # how long is a full stride cycle (stance + swing) in [s]. a foot returns to its original position every stride_period
+    stride_period   = 0.3 # how long is a full stride cycle (stance + swing) in [s]. a foot returns to its original position every stride_period
     
     stance_ratio    = 0.5 # what fraction of a stride period is stancing
     
     swing_ratio     = (1.0 - stance_ratio) # what fraction of cycle time is swinging
     
     # not used for cycloidal stepping. the length of the step = 2pi * a and then swing height is derived and is 2 * a
-    # swing_height   = 0.05 # what is the max height of a swing in [m]
+    swing_height   = 0.05 # what is the max height of a swing in [m]
     
         
     # LINEAR
@@ -146,8 +146,8 @@ def update_gait(t: float, v: NDArray[np.float64], omega: NDArray[np.float64]) ->
             
             new_position[0] += offset_xy[0]
             new_position[1] += offset_xy[1]
-            # new_position[2] += offset_z + swing_height * sin(pi * swing_phase)
             new_position[2] += offset_z
+            # new_position[2] += offset_z * 2
             
 
             # # time_swinging = stride_period * swing_ratio
