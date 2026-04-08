@@ -72,15 +72,15 @@ except ImportError:
 # --------------------------------------------------------------------------
 MAC_IP            = "192.168.1.224"   # <-- set to Mac IP on robot network
 MAC_PORT          = 5005
-CONTROL_LOOP_HZ   = 50
+CONTROL_LOOP_HZ   = 50              # sim physics dt is 0.005 and decimation was 4 so 50 Hz matches sim control frequency
 INTERP_DURATION_S = 3.0
-ACTION_SCALE      = 0.6             # must match sim config scale=
+ACTION_SCALE      = 0.25             # must match sim config scale=
 
 SIMULATED_MODE    = False           # True = no moteus, prints debug only
 
 # Gamepad velocity limits (body frame)
-VX_MAX  = 0.3    # m/s lateral   (+X = left)
-VY_MAX  = 1.0    # m/s forward/back  (forward = negative vy)
+VX_MAX  = 0.5    # m/s lateral   (+X = left)
+VY_MAX  = 0.5    # m/s forward/back  (forward = negative vy)
 YAW_MAX = 0.5    # rad/s
 
 # --------------------------------------------------------------------------

@@ -279,26 +279,34 @@ async def main():
                 # compute angular velocity
                 target_ang_velocities = (target_angles_next - target_angles) / dt
 
-                # zips motor_ids, target angles, target ang velocities, and leg limits
+                # zips motor_ids, target angles, target ang velocities, and leg limits                                                                     
                 for motor_id, target_angle, target_angle_velocity, (lo, hi) in zip(
-                    leg.motor_ids, target_angles, target_ang_velocities, leg.limits
+                    leg.motor_ids, target_angles, target_ang_velocities, leg.limits                                                                        
                 ):
-
-                    # clamp to prevent ever going past hardstops
+                                                                                                                                                            
+                    # clamp to prevent ever going past hardstops                                                                                           
                     target_angle_rad_clamped = clamp(target_angle, lo, hi)
-
-                    # add to commands list
+                                                                                                                                                            
+                    # velocity feedforward: use when not balancing (IMU adjusts positions                                                                  
+                    # each cycle in balance mode so feedforward would fight it)
+                    if BALANCE_MODE:                                                                                                                       
+                        feedforward_vel = math.nan
+                    else:                                                                                                                                  
+                        # clamp to motor velocity limit to suppress phase-transition spikes                                                                
+                        vel_clamped = clamp(target_angle_velocity, -44.0, 44.0)
+                        feedforward_vel = radians_to_turns(vel_clamped)                                                                                    
+                
+                    # add to commands list                                                                                                                 
                     if not SIMULATED_MODE:
-                        controller_commands.append(
+                        controller_commands.append(                                                                                                        
                             controllers[motor_id].make_position(
-                                position=radians_to_turns(target_angle_rad_clamped),
-                                # velocity=radians_to_turns(target_angle_velocity),
-                                velocity=math.nan,
-                                accel_limit=ACCEL_LIMIT,
+                                position=radians_to_turns(target_angle_rad_clamped),                                                                       
+                                velocity=feedforward_vel,
+                                accel_limit=ACCEL_LIMIT,                                                                                                   
                                 velocity_limit=VEL_LIMIT,
-                                maximum_torque=MAX_TORQUE,
+                                maximum_torque=MAX_TORQUE,                                                                                                 
                                 watchdog_timeout=WATCHDOG_TIMEOUT,
-                            )
+                            )                                                                                                                              
                         )
 
             # send all 12 commands

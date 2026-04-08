@@ -33,9 +33,9 @@ def apply_imu_rotation_correction(
     print("reported imu euler angles (rad):", reported_roll, reported_pitch, reported_yaw)
     
     
-    x = reported_roll + radians(90)  # pi3 hat is pitched by 90
+    x = reported_roll + radians(90)
 
-    y = -reported_pitch  # pi3 hat is pitched by 90
+    y = -reported_pitch
 
     z = -reported_yaw
 

@@ -22,7 +22,7 @@ import socket
 import numpy as np
 import torch
 
-LISTEN_IP   = "0.0.0.0"
+LISTEN_IP   = "0.0.0.0" # means open to all interfaces
 LISTEN_PORT = 5005
 OBS_DIM     = 45   # base_lin_vel removed
 ACT_DIM     = 12
