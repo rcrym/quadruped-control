@@ -27,10 +27,10 @@ DEBUG_FOOT_POSITIONS = True
 KEYBOARD_MODE = False
 
 LIN_VEL_MAX = np.array(
-    [0.25, 0.25, 0.01]
+    [0.2, 0.2, 0.01]
 )  # applied [vx, vy, vz] in [m/s] for keyboard controls
 ROT_VEL_MAX = np.array(
-    [0.05, 0.05, 2.0]
+    [0.05, 0.05, 0.5]
 )  # applied [roll, pitch, yaw] in [rad/s] for keyboard controls
 
 ATTITUDE_MODE = True
@@ -44,7 +44,7 @@ IMU_BALANCE_STIFFNESS = 0.1  # TODO do like (robot_quat - imu_quat) * IMU_BALANC
 # Actuator parameters
 ACCEL_LIMIT = 100.0
 VEL_LIMIT = 1000.0
-MAX_TORQUE = 3.0
+MAX_TORQUE = 5.0
 WATCHDOG_TIMEOUT = 0.5
 # Software parameters
 CONTROL_LOOP_HZ = 100

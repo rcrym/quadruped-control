@@ -164,8 +164,8 @@ async def main():
 
                 correct_rate_rad_s = apply_imu_rotation_correction_dps_to_rad_s(rate_dps.x, rate_dps.y, rate_dps.z)
                 
-                roll_target = math.radians(5.0) * right_x_axis
-                pitch_target = math.radians(5.0) * right_y_axis
+                roll_target = math.radians(20.0) * right_x_axis
+                pitch_target = math.radians(20.0) * right_y_axis
                 # print(roll_target, pitch_target)
                 
                 roll_error = corrected_attitude[0] - roll_target
@@ -182,7 +182,7 @@ async def main():
                 pitch_integral += pitch_error * dt
                 roll_integral = clamp(roll_integral, -0.3, 0.3)
                 pitch_integral = clamp(pitch_integral, -0.3, 0.3)
-                Ki = 2.0
+                Ki = 1.0
                 R = rot3d(
                     -(roll_error * Kp + roll_integral * Ki - roll_rate * Kd),
                     -(pitch_error * Kp + pitch_integral * Ki - pitch_rate * Kd),
@@ -250,7 +250,7 @@ async def main():
                         leg.name
                     ]  # in body frame
                     
-                    foot_target_position_body_frame[2] += 0.05 * right_y_axis
+                    foot_target_position_body_frame[2] += 0.02 * max(0, right_y_axis)
 
                 # subtract the vector to get to the hip so now the foot position is relative to the hip. i.e. what inverse kin wants
                 foot_target_position_leg_frame = (

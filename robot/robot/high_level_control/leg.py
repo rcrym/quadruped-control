@@ -49,8 +49,10 @@ class Leg:
     # or alpha_1 = - math.atan(y / z)
     def inverse_kin(self, x, y, z):
         A = math.sqrt(z**2 + y**2)
+        A = max(A, L1 + 1e-6)          # prevent sqrt of negative
         B = math.sqrt(A**2 - L1**2)
         C = math.sqrt(B**2 + x**2)
+        C = min(C, 2 * L2 - 1e-6)      # clamp to reachable workspace
         alpha_1 = math.atan(y / z) * self.y_sign_flip
 
         # alpha_1 = math.atan(y / z) * self.y_sign_flip
